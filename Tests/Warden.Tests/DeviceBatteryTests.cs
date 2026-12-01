@@ -72,5 +72,32 @@ namespace Warden.Tests
         {
             Assert.Equal(expected, DeviceBattery.Classify(percent, charging));
         }
+
+        [Fact]
+        public void Classify_CustomThresholds()
+        {
+            Assert.Equal(BatteryLevel.Low, DeviceBattery.Classify(50, false, lowPercent: 50, criticalPercent: 10));
+            Assert.Equal(BatteryLevel.Normal, DeviceBattery.Classify(15, false, lowPercent: 10, criticalPercent: 5));
+        }
+
+        [Theory]
+        [InlineData(0, 0)]
+        [InlineData(1, 1)]     // boş olmayan pil en az bir satır
+        [InlineData(50, 6)]
+        [InlineData(97, 11)]   // tam dolu olmayan pil dolu görünmez
+        [InlineData(100, 12)]
+        public void FilledRows_Rounds(int percent, int expected)
+        {
+            Assert.Equal(expected, DeviceBattery.FilledRows(percent, 12));
+        }
+
+        [Fact]
+        public void Normalize_FixesBatterySettings()
+        {
+            var cfg = new AppConfig { BatteryLowPercent = 30, BatteryCriticalPercent = 50, BatteryColorLow = "red" };
+            cfg.Normalize();
+            Assert.Equal(30, cfg.BatteryCriticalPercent);
+            Assert.Equal(AppConfig.DefaultBatteryColorLow, cfg.BatteryColorLow);
+        }
     }
 }

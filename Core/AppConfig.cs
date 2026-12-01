@@ -18,6 +18,20 @@ namespace Warden
         public bool ModuleBenchmark { get; set; } = false;   // kayıt/karşılaştırma; global kısayol tuşu aldığı için varsayılan kapalı
         public bool ModuleDeviceBattery { get; set; } = true; // kulaklık/fare pil yüzdesi tepside; desteklenen dongle yoksa ikon çıkmaz
 
+        // Pil ikonları: cihaz başına aç/kapa, eşikler (%) ve renkler (#RRGGBB)
+        public bool BatteryShowHeadset { get; set; } = true;
+        public bool BatteryShowMouse { get; set; } = true;
+        public int BatteryLowPercent { get; set; } = DeviceBattery.LowPercent;
+        public int BatteryCriticalPercent { get; set; } = DeviceBattery.CriticalPercent;
+        public const string DefaultBatteryColorNormal = "#22C55E";
+        public const string DefaultBatteryColorLow = "#F59E0B";
+        public const string DefaultBatteryColorCritical = "#EF4444";
+        public const string DefaultBatteryColorCharging = "#38BDF8";
+        public string BatteryColorNormal { get; set; } = DefaultBatteryColorNormal;
+        public string BatteryColorLow { get; set; } = DefaultBatteryColorLow;
+        public string BatteryColorCritical { get; set; } = DefaultBatteryColorCritical;
+        public string BatteryColorCharging { get; set; } = DefaultBatteryColorCharging;
+
         // Sol menüde gizlenen sekmeler (sayfa anahtarı: overview, profiles, devices, ...). Ayarlar her zaman görünür.
         public List<string> HiddenNavPages { get; set; } = new();
 
@@ -134,6 +148,23 @@ namespace Warden
             CpuTempLimit = Math.Clamp(CpuTempLimit, MinTempLimit, MaxTempLimit);
             GpuTempLimit = Math.Clamp(GpuTempLimit, MinTempLimit, MaxTempLimit);
             BenchmarkWarmupSeconds = Math.Clamp(BenchmarkWarmupSeconds, 0, 120);
+
+            // Kritik eşik düşük eşiği geçemez
+            BatteryLowPercent = Math.Clamp(BatteryLowPercent, 1, 99);
+            BatteryCriticalPercent = Math.Clamp(BatteryCriticalPercent, 0, BatteryLowPercent);
+            BatteryColorNormal = NormalizeColor(BatteryColorNormal, DefaultBatteryColorNormal);
+            BatteryColorLow = NormalizeColor(BatteryColorLow, DefaultBatteryColorLow);
+            BatteryColorCritical = NormalizeColor(BatteryColorCritical, DefaultBatteryColorCritical);
+            BatteryColorCharging = NormalizeColor(BatteryColorCharging, DefaultBatteryColorCharging);
+        }
+
+        /// <summary>"#RRGGBB" değilse varsayılanı döndürür; geçerliyse büyük harfe çevirir.</summary>
+        public static string NormalizeColor(string? value, string fallback)
+        {
+            if (value is { Length: 7 } && value[0] == '#' &&
+                int.TryParse(value.AsSpan(1), System.Globalization.NumberStyles.HexNumber, null, out _))
+                return value.ToUpperInvariant();
+            return fallback;
         }
 
         /// <summary>

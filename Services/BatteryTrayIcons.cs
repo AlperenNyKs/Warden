@@ -1,8 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
-using System.Drawing.Drawing2D;
-using System.Drawing.Text;
 using System.Runtime.InteropServices;
 using System.Threading;
 using System.Windows.Forms;
@@ -11,7 +9,8 @@ using Microsoft.Win32;
 namespace Warden
 {
     /// <summary>
-    /// Desteklenen her kablosuz cihaz için ayrı bir tepsi ikonu: içinde pil yüzdesi yazar.
+    /// Desteklenen her kablosuz cihaz için ayrı bir tepsi ikonu: cihaz simgesi pil seviyesine göre alttan dolar,
+    /// tam yüzde ipucunda yazar.
     /// Dongle takılı değilse ikon gösterilmez; cihaz kapalı/uykudaysa son bilinen değer gri gösterilir.
     /// Sorgu arka planda; ikonlar UI thread'inde (Start'ı çağıran thread) güncellenir.
     /// </summary>
@@ -21,10 +20,12 @@ namespace Warden
         private static readonly TimeSpan PollInterval = TimeSpan.FromMinutes(1);
 
         private readonly System.Windows.Threading.Dispatcher _dispatcher;
+        private readonly Func<AppConfig> _config;
         private readonly Action<string> _log;
         private readonly Dictionary<BatteryDeviceKind, Entry> _entries = new();
         private System.Threading.Timer? _timer;
         private int _polling;
+        private List<BatteryReading>? _lastReadings;   // ayar değişince sorgu beklemeden yeniden çizmek için
 
         private sealed class Entry
         {
@@ -34,10 +35,17 @@ namespace Warden
             public bool LastCharging;
         }
 
-        public BatteryTrayIcons(System.Windows.Threading.Dispatcher dispatcher, Action<string> log)
+        public BatteryTrayIcons(System.Windows.Threading.Dispatcher dispatcher, Func<AppConfig> config, Action<string> log)
         {
             _dispatcher = dispatcher;
+            _config = config;
             _log = log;
+        }
+
+        /// <summary>Son okumayı güncel ayarlarla (renk, eşik, cihaz seçimi) yeniden çizer. UI thread'inden çağrılır.</summary>
+        public void Refresh()
+        {
+            if (_timer != null && _lastReadings != null) Apply(_lastReadings);
         }
 
         public bool IsRunning => _timer != null;
@@ -53,6 +61,7 @@ namespace Warden
         {
             _timer?.Dispose();
             _timer = null;
+            _lastReadings = null;
             foreach (var kind in new List<BatteryDeviceKind>(_entries.Keys)) Remove(kind);
         }
 
@@ -76,11 +85,15 @@ namespace Warden
 
         private void Apply(List<BatteryReading> readings)
         {
+            _lastReadings = readings;
+            var cfg = _config();
             var seen = new HashSet<BatteryDeviceKind>();
             // Sıra sabit (kulaklık, fare): ikonlar tepside hep aynı düzende oluşur
             readings.Sort((a, b) => a.Kind.CompareTo(b.Kind));
             foreach (var r in readings)
             {
+                bool shown = r.Kind == BatteryDeviceKind.Headset ? cfg.BatteryShowHeadset : cfg.BatteryShowMouse;
+                if (!shown) continue;   // gizlenen cihazın ikonu aşağıda kaldırılır
                 seen.Add(r.Kind);
                 if (!_entries.TryGetValue(r.Kind, out var e))
                 {
@@ -93,8 +106,8 @@ namespace Warden
                     e.LastCharging = r.Charging;
                 }
 
-                var level = DeviceBattery.Classify(r.Percent, r.Charging);
-                SetIcon(e, Render(e.LastPercent?.ToString() ?? "–", level));
+                var level = DeviceBattery.Classify(r.Percent, r.Charging, cfg.BatteryLowPercent, cfg.BatteryCriticalPercent);
+                SetIcon(e, Render(r.Kind, e.LastPercent, level));
                 e.Icon.Text = Truncate(r.Percent != null
                     ? Loc.Format(r.Charging ? "BatteryTipCharging" : "BatteryTip", r.Name, r.Percent)
                     : e.LastPercent != null
@@ -130,51 +143,101 @@ namespace Warden
             }
         }
 
-        /// <summary>Yüzdeyi ikon boyutuna sığdırır; "100" yatayda sıkıştırılır.</summary>
-        private static Bitmap Render(string text, BatteryLevel level)
+        // 16x16 piksel çizimler ('#' = kontur). Bulanık ölçeklenmesin diye tam sayı katla büyütülür.
+        private static readonly string[] HeadsetGlyph =
         {
+            "...######...",
+            "..#......#..",
+            ".#........#.",
+            "#..........#",
+            "#..........#",
+            "#..........#",
+            "###......###",
+            "####....####",
+            "####....####",
+            "####....####",
+            "####....####",
+            ".##......##.",
+        };
+        private static readonly string[] MouseGlyph =
+        {
+            "..######..",
+            ".#..##..#.",
+            "#...##...#",
+            "#...##...#",
+            "#...##...#",
+            "##########",
+            "#........#",
+            "#........#",
+            "#........#",
+            "#........#",
+            ".#......#.",
+            "..######..",
+        };
+
+        /// <summary>
+        /// Cihaz simgesini alttan yüzde kadar renkle doldurur: kontur dolu kısımda seviye renginde,
+        /// gövde içi yarı saydam. Cihaz kapalıysa son bilinen seviye gri tonlarda çizilir.
+        /// </summary>
+        private Bitmap Render(BatteryDeviceKind kind, int? percent, BatteryLevel level)
+        {
+            const int Art = 16;
+            var glyph = kind == BatteryDeviceKind.Headset ? HeadsetGlyph : MouseGlyph;
+            int gw = glyph[0].Length, gh = glyph.Length;
+            int x0 = (Art - gw) / 2, y0 = (Art - gh) / 2;
+            int firstFilled = gh - DeviceBattery.FilledRows(percent ?? 0, gh);
+
+            bool light = TaskbarIsLight();
+            Color outline, fill;
+            if (level == BatteryLevel.Unknown)
+            {
+                outline = Color.FromArgb(0x6B, 0x72, 0x80);
+                fill = Color.FromArgb(0x9C, 0xA3, 0xAF);
+            }
+            else
+            {
+                outline = light ? Color.FromArgb(0x1F, 0x1F, 0x1F) : Color.White;
+                fill = ColorFor(level);
+            }
+            var inner = Color.FromArgb(150, fill);
+
             int size = SystemInformation.SmallIconSize.Width;
+            int scale = Math.Max(1, size / Art);
+            int off = (size - Art * scale) / 2;
             var bmp = new Bitmap(size, size);
             using var g = Graphics.FromImage(bmp);
-            g.SmoothingMode = SmoothingMode.AntiAlias;
-            g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
             g.Clear(Color.Transparent);
-
-            using var path = new GraphicsPath();
-            float digitH;
-            using (var family = new FontFamily("Segoe UI"))
+            for (int r = 0; r < gh; r++)
             {
-                path.AddString(text, family, (int)FontStyle.Bold, 100f, PointF.Empty, StringFormat.GenericTypographic);
-                // Ölçek rakam yüksekliğinden: "–" gibi kısa karakterler kare olana kadar büyümesin
-                using var digit = new GraphicsPath();
-                digit.AddString("0", family, (int)FontStyle.Bold, 100f, PointF.Empty, StringFormat.GenericTypographic);
-                digitH = digit.GetBounds().Height;
+                string row = glyph[r];
+                int first = row.IndexOf('#'), last = row.LastIndexOf('#');
+                bool filled = r >= firstFilled;
+                for (int k = first; k >= 0 && k <= last; k++)
+                {
+                    Color? c = row[k] == '#' ? (filled ? fill : outline)
+                             : filled && kind == BatteryDeviceKind.Mouse ? inner   // kulaklığın içi boşluk
+                             : null;
+                    if (c == null) continue;
+                    using var brush = new SolidBrush(c.Value);
+                    g.FillRectangle(brush, off + (x0 + k) * scale, off + (y0 + r) * scale, scale, scale);
+                }
             }
-            var b = path.GetBounds();
-            if (b.Width <= 0 || b.Height <= 0 || digitH <= 0) return bmp;
-
-            float targetH = size * 0.78f;
-            float sy = targetH / digitH;
-            float sx = Math.Min(sy, size / b.Width);
-            using var m = new Matrix();
-            m.Translate((size - b.Width * sx) / 2f, (size - b.Height * sy) / 2f);
-            m.Scale(sx, sy);
-            m.Translate(-b.X, -b.Y);
-            path.Transform(m);
-
-            using var brush = new SolidBrush(ColorFor(level));
-            g.FillPath(brush, path);
             return bmp;
         }
 
-        private static Color ColorFor(BatteryLevel level) => level switch
+        private Color ColorFor(BatteryLevel level)
         {
-            BatteryLevel.Charging => Color.FromArgb(0x22, 0xC5, 0x5E),
-            BatteryLevel.Critical => Color.FromArgb(0xEF, 0x44, 0x44),
-            BatteryLevel.Low      => Color.FromArgb(0xF5, 0x9E, 0x0B),
-            BatteryLevel.Unknown  => Color.FromArgb(0x9C, 0xA3, 0xAF),
-            _ => TaskbarIsLight() ? Color.FromArgb(0x1F, 0x1F, 0x1F) : Color.White
-        };
+            var cfg = _config();
+            string hex = level switch
+            {
+                BatteryLevel.Charging => cfg.BatteryColorCharging,
+                BatteryLevel.Critical => cfg.BatteryColorCritical,
+                BatteryLevel.Low      => cfg.BatteryColorLow,
+                _                     => cfg.BatteryColorNormal,
+            };
+            try { return ColorTranslator.FromHtml(hex); }
+            catch { return Color.White; }
+        }
 
         private static bool TaskbarIsLight()
         {

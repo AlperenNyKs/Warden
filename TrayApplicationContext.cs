@@ -131,7 +131,7 @@ namespace Warden
                 Text = "Warden",
                 Visible = true
             };
-            _battery = new BatteryTrayIcons(_app.Dispatcher, Log);
+            _battery = new BatteryTrayIcons(_app.Dispatcher, () => Config, Log);
             _trayIcon.MouseClick += (s, e) =>
             {
                 if (e.Button == MouseButtons.Left)
@@ -284,7 +284,7 @@ namespace Warden
 
         private void ApplyDeviceBattery()
         {
-            if (Config.ModuleDeviceBattery) _battery.Start();
+            if (Config.ModuleDeviceBattery) { _battery.Start(); _battery.Refresh(); }
             else _battery.Stop();
         }
 

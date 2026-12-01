@@ -19,13 +19,25 @@ namespace Warden
         public const int CriticalPercent = 20;
 
         /// <summary>Tepsi ikonunun rengini belirleyen durum. Şarj, düşük seviyeden önce gelir.</summary>
-        public static BatteryLevel Classify(int? percent, bool charging)
+        public static BatteryLevel Classify(int? percent, bool charging,
+            int lowPercent = LowPercent, int criticalPercent = CriticalPercent)
         {
             if (percent == null) return BatteryLevel.Unknown;
             if (charging) return BatteryLevel.Charging;
-            if (percent <= CriticalPercent) return BatteryLevel.Critical;
-            if (percent <= LowPercent) return BatteryLevel.Low;
+            if (percent <= criticalPercent) return BatteryLevel.Critical;
+            if (percent <= lowPercent) return BatteryLevel.Low;
             return BatteryLevel.Normal;
+        }
+
+        /// <summary>
+        /// Simgenin alttan kaç satırının dolu çizileceği. Boş olmayan pil en az bir satır,
+        /// tam dolu olmayan pil en fazla (rows - 1) satır gösterir: %3 boş, %97 dolu görünmesin.
+        /// </summary>
+        public static int FilledRows(int percent, int rows)
+        {
+            if (percent <= 0) return 0;
+            if (percent >= 100) return rows;
+            return Math.Clamp((int)Math.Round(rows * percent / 100.0), 1, rows - 1);
         }
 
         // ── HyperX Cloud III S Wireless (dongle 03F0:06BE / 03F0:02CC) ─────────────
