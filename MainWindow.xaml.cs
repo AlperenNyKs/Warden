@@ -1470,6 +1470,11 @@ namespace Warden
                 chkModuleGpuProfile.IsChecked = _context.Config.ModuleGpuProfile;
                 chkModuleBenchmark.IsChecked = _context.Config.ModuleBenchmark;
                 chkModuleDeviceBattery.IsChecked = _context.Config.ModuleDeviceBattery;
+                chkBatteryShowHeadset.IsChecked = _context.Config.BatteryShowHeadset;
+                chkBatteryShowMouse.IsChecked = _context.Config.BatteryShowMouse;
+                txtBatteryLowPercent.Text = _context.Config.BatteryLowPercent.ToString();
+                txtBatteryCriticalPercent.Text = _context.Config.BatteryCriticalPercent.ToString();
+                UpdateBatteryColorSwatches();
                 PopulateBenchmarkSettings();
                 chkTempAlarm.IsChecked = _context.Config.TempAlarmEnabled;
                 chkSessionSummary.IsChecked = _context.Config.SessionSummaryEnabled;
@@ -1918,6 +1923,9 @@ namespace Warden
             _context.Config.ModuleGpuProfile = chkModuleGpuProfile.IsChecked == true;
             _context.Config.ModuleBenchmark = chkModuleBenchmark.IsChecked == true;
             _context.Config.ModuleDeviceBattery = chkModuleDeviceBattery.IsChecked == true;
+            _context.Config.BatteryShowHeadset = chkBatteryShowHeadset.IsChecked == true;
+            _context.Config.BatteryShowMouse = chkBatteryShowMouse.IsChecked == true;
+            ApplyBatteryPercentsFromUi();
             if (cbBenchmarkHotkey.SelectedItem is ComboBoxItem hk) _context.Config.BenchmarkHotkey = (string)hk.Tag;
             if (cbBenchmarkWarmup.SelectedItem is ComboBoxItem wu) _context.Config.BenchmarkWarmupSeconds = (int)wu.Tag;
             _context.Config.TempAlarmEnabled = chkTempAlarm.IsChecked == true;
@@ -2380,6 +2388,72 @@ namespace Warden
         private void TxtTempLimit_LostFocus(object sender, RoutedEventArgs e) => AutoSaveSettings();
 
         // ══════════════════════════════════════════════════════════════
+        //  Device battery icon settings
+        // ══════════════════════════════════════════════════════════════
+        private void ApplyBatteryPercentsFromUi()
+        {
+            var cfg = _context.Config;
+            cfg.BatteryLowPercent = int.TryParse(txtBatteryLowPercent.Text, out int low) ? low : cfg.BatteryLowPercent;
+            cfg.BatteryCriticalPercent = int.TryParse(txtBatteryCriticalPercent.Text, out int crit) ? crit : cfg.BatteryCriticalPercent;
+            cfg.BatteryLowPercent = Math.Clamp(cfg.BatteryLowPercent, 1, 99);
+            cfg.BatteryCriticalPercent = Math.Clamp(cfg.BatteryCriticalPercent, 0, cfg.BatteryLowPercent);
+            txtBatteryLowPercent.Text = cfg.BatteryLowPercent.ToString();
+            txtBatteryCriticalPercent.Text = cfg.BatteryCriticalPercent.ToString();
+        }
+
+        private void TxtBatteryPercent_LostFocus(object sender, RoutedEventArgs e) => AutoSaveSettings();
+
+        private void UpdateBatteryColorSwatches()
+        {
+            var cfg = _context.Config;
+            static SolidColorBrush Brush(string hex) => new((Color)ColorConverter.ConvertFromString(hex));
+            swBatteryColorNormal.Background = Brush(cfg.BatteryColorNormal);
+            swBatteryColorLow.Background = Brush(cfg.BatteryColorLow);
+            swBatteryColorCritical.Background = Brush(cfg.BatteryColorCritical);
+            swBatteryColorCharging.Background = Brush(cfg.BatteryColorCharging);
+        }
+
+        private void BtnBatteryColor_Click(object sender, RoutedEventArgs e)
+        {
+            var cfg = _context.Config;
+            string which = (string)((FrameworkElement)sender).Tag;
+            string current = which switch
+            {
+                "Low" => cfg.BatteryColorLow,
+                "Critical" => cfg.BatteryColorCritical,
+                "Charging" => cfg.BatteryColorCharging,
+                _ => cfg.BatteryColorNormal,
+            };
+            using var dlg = new System.Windows.Forms.ColorDialog
+            {
+                Color = System.Drawing.ColorTranslator.FromHtml(current),
+                FullOpen = true,
+            };
+            if (dlg.ShowDialog() != System.Windows.Forms.DialogResult.OK) return;
+            string hex = $"#{dlg.Color.R:X2}{dlg.Color.G:X2}{dlg.Color.B:X2}";
+            switch (which)
+            {
+                case "Low": cfg.BatteryColorLow = hex; break;
+                case "Critical": cfg.BatteryColorCritical = hex; break;
+                case "Charging": cfg.BatteryColorCharging = hex; break;
+                default: cfg.BatteryColorNormal = hex; break;
+            }
+            UpdateBatteryColorSwatches();
+            AutoSaveSettings();
+        }
+
+        private void BtnBatteryColorReset_Click(object sender, RoutedEventArgs e)
+        {
+            var cfg = _context.Config;
+            cfg.BatteryColorNormal = AppConfig.DefaultBatteryColorNormal;
+            cfg.BatteryColorLow = AppConfig.DefaultBatteryColorLow;
+            cfg.BatteryColorCritical = AppConfig.DefaultBatteryColorCritical;
+            cfg.BatteryColorCharging = AppConfig.DefaultBatteryColorCharging;
+            UpdateBatteryColorSwatches();
+            AutoSaveSettings();
+        }
+
+        // ══════════════════════════════════════════════════════════════
         //  Session recording (CSV)
         // ══════════════════════════════════════════════════════════════
         /// <summary>Kayıt kartını tepsideki kaydedicinin durumuna göre günceller.</summary>
@@ -2810,6 +2884,19 @@ namespace Warden
             lblModuleBenchmarkDesc.Text = Loc.Get("ModuleBenchmarkDesc");
             lblModuleDeviceBattery.Text     = Loc.Get("ModuleDeviceBattery");
             lblModuleDeviceBatteryDesc.Text = Loc.Get("ModuleDeviceBatteryDesc");
+            lblBatteryShowHeadset.Text      = Loc.Get("BatteryShowHeadset");
+            lblBatteryShowMouse.Text        = Loc.Get("BatteryShowMouse");
+            lblBatteryThresholds.Text       = Loc.Get("BatteryThresholds");
+            lblBatteryThresholdsDesc.Text   = Loc.Get("BatteryThresholdsDesc");
+            lblBatteryLowPercent.Text       = Loc.Get("BatteryLowPercent");
+            lblBatteryCriticalPercent.Text  = Loc.Get("BatteryCriticalPercent");
+            lblBatteryColors.Text           = Loc.Get("BatteryColors");
+            lblBatteryColorsDesc.Text       = Loc.Get("BatteryColorsDesc");
+            lblBatteryColorNormal.Text      = Loc.Get("BatteryColorNormal");
+            lblBatteryColorLow.Text         = Loc.Get("BatteryColorLow");
+            lblBatteryColorCritical.Text    = Loc.Get("BatteryColorCritical");
+            lblBatteryColorCharging.Text    = Loc.Get("BatteryColorCharging");
+            lblBatteryColorReset.Text       = Loc.Get("BatteryColorReset");
             lblBenchmarkHotkey.Text     = Loc.Get("BenchmarkHotkey");
             lblBenchmarkWarmup.Text     = Loc.Get("BenchmarkWarmup");
             lblBenchmarkWarmupDesc.Text = Loc.Get("BenchmarkWarmupDesc");

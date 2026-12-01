@@ -60,12 +60,13 @@ you played and how hot things got. Everything is modular: turn off what you don'
 - Keeps unused or phantom virtual audio devices disabled, even after Windows or GG re-enables them.
 
 ### 🔋 Headset / mouse battery
-- Shows the battery percentage of each wireless device as its own tray icon, read straight from the USB dongle:
-  no NGENUITY or ATK software needed.
+- Each wireless device gets its own tray icon: a headset or mouse glyph that fills up from the bottom with the
+  battery level (hover for the exact percentage). Read straight from the USB dongle: no NGENUITY or ATK software needed.
 - Supported: **HyperX Cloud III S Wireless** (dongle `03F0:06BE` / `03F0:02CC`) and **ATK mice** (VID `373B`,
   over the dongle or the cable).
-- Green while charging, amber at 40% or lower, red at 20% or lower, grey when the device is off or asleep (last
-  known level). The icon disappears when the dongle is unplugged.
+- Customizable in Settings: show or hide each device, the low / critical thresholds (default 40% / 20%) and the
+  normal, low, critical and charging colours. Grey when the device is off or asleep (last known level); the icon
+  disappears when the dongle is unplugged.
 
 ### ⏱️ Benchmark *(optional module)*
 - You change the settings, Warden measures: start / stop a run with **Ctrl+Shift+F10** from inside the game.

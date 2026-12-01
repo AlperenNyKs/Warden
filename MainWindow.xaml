@@ -1916,31 +1916,126 @@
 
                                     <Border Background="{StaticResource BgCard}" BorderBrush="{StaticResource Border}" BorderThickness="1"
                                             CornerRadius="10" Padding="18,16" Margin="0,0,0,12">
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="Auto"/>
-                                                <ColumnDefinition Width="*"/>
-                                                <ColumnDefinition Width="Auto"/>
-                                            </Grid.ColumnDefinitions>
-                                            <Border Width="34" Height="34" CornerRadius="8" Background="{StaticResource AccentDim}"
-                                                    VerticalAlignment="Top" Margin="0,0,14,0">
-                                                <Viewbox Width="18" Height="18">
-                                                    <Canvas Width="24" Height="24">
-                                                        <Path Data="M3,8 H18 V16 H3 Z M20,10.5 V13.5 M6,11 V13 M9,11 V13 M12,11 V13" StrokeThickness="1.8" StrokeLineJoin="Round"
-                                                              StrokeStartLineCap="Round" StrokeEndLineCap="Round" Stroke="{StaticResource Accent}"/>
-                                                    </Canvas>
-                                                </Viewbox>
-                                            </Border>
-                                            <StackPanel Grid.Column="1">
-                                                <TextBlock x:Name="lblModuleDeviceBattery" Text=""
-                                                           Foreground="{StaticResource TxtPrimary}" FontSize="14" FontWeight="SemiBold"/>
-                                                <TextBlock x:Name="lblModuleDeviceBatteryDesc" Text=""
-                                                           Foreground="{StaticResource TxtSecond}" FontSize="11.5" TextWrapping="Wrap"
-                                                           LineHeight="17" Margin="0,4,16,0"/>
+                                        <StackPanel>
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <Border Width="34" Height="34" CornerRadius="8" Background="{StaticResource AccentDim}"
+                                                        VerticalAlignment="Top" Margin="0,0,14,0">
+                                                    <Viewbox Width="18" Height="18">
+                                                        <Canvas Width="24" Height="24">
+                                                            <Path Data="M3,8 H18 V16 H3 Z M20,10.5 V13.5 M6,11 V13 M9,11 V13 M12,11 V13" StrokeThickness="1.8" StrokeLineJoin="Round"
+                                                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" Stroke="{StaticResource Accent}"/>
+                                                        </Canvas>
+                                                    </Viewbox>
+                                                </Border>
+                                                <StackPanel Grid.Column="1">
+                                                    <TextBlock x:Name="lblModuleDeviceBattery" Text=""
+                                                               Foreground="{StaticResource TxtPrimary}" FontSize="14" FontWeight="SemiBold"/>
+                                                    <TextBlock x:Name="lblModuleDeviceBatteryDesc" Text=""
+                                                               Foreground="{StaticResource TxtSecond}" FontSize="11.5" TextWrapping="Wrap"
+                                                               LineHeight="17" Margin="0,4,16,0"/>
+                                                </StackPanel>
+                                                <CheckBox x:Name="chkModuleDeviceBattery" Grid.Column="2" VerticalAlignment="Top" Margin="0,6,0,0"
+                                                          Checked="Setting_Changed" Unchecked="Setting_Changed"/>
+                                            </Grid>
+                                            <!-- Modül kapalıyken alt ayarlar gizlenir -->
+                                            <StackPanel Margin="48,16,0,0"
+                                                        Visibility="{Binding IsChecked, ElementName=chkModuleDeviceBattery, Converter={StaticResource BoolToVis}}">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock x:Name="lblBatteryShowHeadset" Text="" Foreground="{StaticResource TxtPrimary}"
+                                                               FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                                    <CheckBox x:Name="chkBatteryShowHeadset" Grid.Column="1" VerticalAlignment="Center"
+                                                              Checked="Setting_Changed" Unchecked="Setting_Changed"/>
+                                                </Grid>
+                                                <Border BorderBrush="{StaticResource Border}" BorderThickness="0,1,0,0" Padding="0,12,0,0" Margin="0,12,0,0">
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="*"/>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                        </Grid.ColumnDefinitions>
+                                                        <TextBlock x:Name="lblBatteryShowMouse" Text="" Foreground="{StaticResource TxtPrimary}"
+                                                                   FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                                        <CheckBox x:Name="chkBatteryShowMouse" Grid.Column="1" VerticalAlignment="Center"
+                                                                  Checked="Setting_Changed" Unchecked="Setting_Changed"/>
+                                                    </Grid>
+                                                </Border>
+                                                <Border BorderBrush="{StaticResource Border}" BorderThickness="0,1,0,0" Padding="0,12,0,0" Margin="0,12,0,0">
+                                                    <StackPanel>
+                                                        <TextBlock x:Name="lblBatteryThresholds" Text="" Foreground="{StaticResource TxtPrimary}" FontWeight="SemiBold"/>
+                                                        <TextBlock x:Name="lblBatteryThresholdsDesc" Text="" Foreground="{StaticResource TxtSecond}"
+                                                                   FontSize="11" TextWrapping="Wrap" Margin="0,2,16,10"/>
+                                                        <Grid>
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="Auto"/>
+                                                                <ColumnDefinition Width="60"/>
+                                                                <ColumnDefinition Width="28"/>
+                                                                <ColumnDefinition Width="Auto"/>
+                                                                <ColumnDefinition Width="60"/>
+                                                                <ColumnDefinition Width="*"/>
+                                                            </Grid.ColumnDefinitions>
+                                                            <TextBlock x:Name="lblBatteryLowPercent" Text="" Foreground="{StaticResource TxtSecond}"
+                                                                       VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                                            <TextBox x:Name="txtBatteryLowPercent" Grid.Column="1"
+                                                                     HorizontalContentAlignment="Center" LostFocus="TxtBatteryPercent_LostFocus"/>
+                                                            <TextBlock x:Name="lblBatteryCriticalPercent" Grid.Column="3" Text="" Foreground="{StaticResource TxtSecond}"
+                                                                       VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                                            <TextBox x:Name="txtBatteryCriticalPercent" Grid.Column="4"
+                                                                     HorizontalContentAlignment="Center" LostFocus="TxtBatteryPercent_LostFocus"/>
+                                                        </Grid>
+                                                    </StackPanel>
+                                                </Border>
+                                                <Border BorderBrush="{StaticResource Border}" BorderThickness="0,1,0,0" Padding="0,12,0,0" Margin="0,12,0,0">
+                                                    <StackPanel>
+                                                        <TextBlock x:Name="lblBatteryColors" Text="" Foreground="{StaticResource TxtPrimary}" FontWeight="SemiBold"/>
+                                                        <TextBlock x:Name="lblBatteryColorsDesc" Text="" Foreground="{StaticResource TxtSecond}"
+                                                                   FontSize="11" TextWrapping="Wrap" Margin="0,2,16,10"/>
+                                                        <!-- Tag = AppConfig'teki renk özelliği; tıklayınca renk seçici açılır -->
+                                                        <WrapPanel>
+                                                            <Button x:Name="btnBatteryColorNormal" Tag="Normal" Style="{StaticResource FlatButton}"
+                                                                    Padding="10,6" Margin="0,0,8,8" Click="BtnBatteryColor_Click">
+                                                                <StackPanel Orientation="Horizontal">
+                                                                    <Border x:Name="swBatteryColorNormal" Width="14" Height="14" CornerRadius="3" Margin="0,0,8,0"/>
+                                                                    <TextBlock x:Name="lblBatteryColorNormal" Text=""/>
+                                                                </StackPanel>
+                                                            </Button>
+                                                            <Button x:Name="btnBatteryColorLow" Tag="Low" Style="{StaticResource FlatButton}"
+                                                                    Padding="10,6" Margin="0,0,8,8" Click="BtnBatteryColor_Click">
+                                                                <StackPanel Orientation="Horizontal">
+                                                                    <Border x:Name="swBatteryColorLow" Width="14" Height="14" CornerRadius="3" Margin="0,0,8,0"/>
+                                                                    <TextBlock x:Name="lblBatteryColorLow" Text=""/>
+                                                                </StackPanel>
+                                                            </Button>
+                                                            <Button x:Name="btnBatteryColorCritical" Tag="Critical" Style="{StaticResource FlatButton}"
+                                                                    Padding="10,6" Margin="0,0,8,8" Click="BtnBatteryColor_Click">
+                                                                <StackPanel Orientation="Horizontal">
+                                                                    <Border x:Name="swBatteryColorCritical" Width="14" Height="14" CornerRadius="3" Margin="0,0,8,0"/>
+                                                                    <TextBlock x:Name="lblBatteryColorCritical" Text=""/>
+                                                                </StackPanel>
+                                                            </Button>
+                                                            <Button x:Name="btnBatteryColorCharging" Tag="Charging" Style="{StaticResource FlatButton}"
+                                                                    Padding="10,6" Margin="0,0,8,8" Click="BtnBatteryColor_Click">
+                                                                <StackPanel Orientation="Horizontal">
+                                                                    <Border x:Name="swBatteryColorCharging" Width="14" Height="14" CornerRadius="3" Margin="0,0,8,0"/>
+                                                                    <TextBlock x:Name="lblBatteryColorCharging" Text=""/>
+                                                                </StackPanel>
+                                                            </Button>
+                                                            <Button x:Name="btnBatteryColorReset" Style="{StaticResource FlatButton}"
+                                                                    Padding="10,6" Margin="0,0,8,8" Click="BtnBatteryColorReset_Click">
+                                                                <TextBlock x:Name="lblBatteryColorReset" Text=""/>
+                                                            </Button>
+                                                        </WrapPanel>
+                                                    </StackPanel>
+                                                </Border>
                                             </StackPanel>
-                                            <CheckBox x:Name="chkModuleDeviceBattery" Grid.Column="2" VerticalAlignment="Top" Margin="0,6,0,0"
-                                                      Checked="Setting_Changed" Unchecked="Setting_Changed"/>
-                                        </Grid>
+                                        </StackPanel>
                                     </Border>
 
                                     <TextBlock x:Name="lblNavMenuSection" Text="MENÜ"
