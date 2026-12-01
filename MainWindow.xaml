@@ -1914,6 +1914,35 @@
                                         </StackPanel>
                                     </Border>
 
+                                    <Border Background="{StaticResource BgCard}" BorderBrush="{StaticResource Border}" BorderThickness="1"
+                                            CornerRadius="10" Padding="18,16" Margin="0,0,0,12">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Border Width="34" Height="34" CornerRadius="8" Background="{StaticResource AccentDim}"
+                                                    VerticalAlignment="Top" Margin="0,0,14,0">
+                                                <Viewbox Width="18" Height="18">
+                                                    <Canvas Width="24" Height="24">
+                                                        <Path Data="M3,8 H18 V16 H3 Z M20,10.5 V13.5 M6,11 V13 M9,11 V13 M12,11 V13" StrokeThickness="1.8" StrokeLineJoin="Round"
+                                                              StrokeStartLineCap="Round" StrokeEndLineCap="Round" Stroke="{StaticResource Accent}"/>
+                                                    </Canvas>
+                                                </Viewbox>
+                                            </Border>
+                                            <StackPanel Grid.Column="1">
+                                                <TextBlock x:Name="lblModuleDeviceBattery" Text=""
+                                                           Foreground="{StaticResource TxtPrimary}" FontSize="14" FontWeight="SemiBold"/>
+                                                <TextBlock x:Name="lblModuleDeviceBatteryDesc" Text=""
+                                                           Foreground="{StaticResource TxtSecond}" FontSize="11.5" TextWrapping="Wrap"
+                                                           LineHeight="17" Margin="0,4,16,0"/>
+                                            </StackPanel>
+                                            <CheckBox x:Name="chkModuleDeviceBattery" Grid.Column="2" VerticalAlignment="Top" Margin="0,6,0,0"
+                                                      Checked="Setting_Changed" Unchecked="Setting_Changed"/>
+                                        </Grid>
+                                    </Border>
+
                                     <TextBlock x:Name="lblNavMenuSection" Text="MENÜ"
                                                Foreground="{StaticResource TxtSecond}"
                                                FontSize="11" FontWeight="Bold" Margin="0,14,0,4"/>
