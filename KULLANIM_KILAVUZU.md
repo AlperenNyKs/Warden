@@ -96,5 +96,11 @@ dotnet run -c Release
    - GPU profili saat hızını sensörlerden okuduğu için donanım izleme açık olmalıdır.
    - Her modülün kendi ayarları kendi kartındadır (ör. oyun kontrol sıklığı ve oyun taraması Sonar kartında, sıcaklık alarmı Donanım izleme kartında); modül kapalıyken bu ayarlar gizlenir. Ayarlar anında kaydedilir, ayrı bir "Kaydet" butonu yoktur.
 
-11. **Kapatma:**
+11. **Kulaklık / fare pili (Ayarlar → Özellikler → Kulaklık / fare pili; varsayılan açık):**
+   - Her kablosuz cihaz için tepside ayrı bir ikon açılır ve içinde pil yüzdesi yazar; üzerine gelince cihaz adı görünür. Değer dakikada bir doğrudan USB dongle'dan okunur, NGENUITY ya da ATK yazılımı gerekmez.
+   - Desteklenen: **HyperX Cloud III S Wireless** ve **ATK fareler** (dongle ya da kabloyla).
+   - Renkler: yeşil = şarjda, turuncu = %40 ve altı, kırmızı = %20 ve altı, gri = kapalı ya da uykuda (son bilinen değer). Dongle çıkarılınca ikon kaybolur.
+   - Fare uykudayken dongle pil sorusuna yanıt vermez; fareyi oynatınca bir dakika içinde güncellenir.
+
+12. **Kapatma:**
    - Sistem tepsisindeki kalkan ikonuna sağ tıklayıp **"Çıkış"** (İngilizcede "Exit") diyerek tamamen kapatabilirsiniz. Pencereyi çarpıdan (X) kapatmak uygulamayı kapatmaz, tepside sessizce korumaya devam eder.

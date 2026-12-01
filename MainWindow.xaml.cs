@@ -1469,6 +1469,7 @@ namespace Warden
                 chkModuleHardware.IsChecked = _context.Config.ModuleHardware;
                 chkModuleGpuProfile.IsChecked = _context.Config.ModuleGpuProfile;
                 chkModuleBenchmark.IsChecked = _context.Config.ModuleBenchmark;
+                chkModuleDeviceBattery.IsChecked = _context.Config.ModuleDeviceBattery;
                 PopulateBenchmarkSettings();
                 chkTempAlarm.IsChecked = _context.Config.TempAlarmEnabled;
                 chkSessionSummary.IsChecked = _context.Config.SessionSummaryEnabled;
@@ -1916,6 +1917,7 @@ namespace Warden
             _context.Config.ModuleHardware = chkModuleHardware.IsChecked == true;
             _context.Config.ModuleGpuProfile = chkModuleGpuProfile.IsChecked == true;
             _context.Config.ModuleBenchmark = chkModuleBenchmark.IsChecked == true;
+            _context.Config.ModuleDeviceBattery = chkModuleDeviceBattery.IsChecked == true;
             if (cbBenchmarkHotkey.SelectedItem is ComboBoxItem hk) _context.Config.BenchmarkHotkey = (string)hk.Tag;
             if (cbBenchmarkWarmup.SelectedItem is ComboBoxItem wu) _context.Config.BenchmarkWarmupSeconds = (int)wu.Tag;
             _context.Config.TempAlarmEnabled = chkTempAlarm.IsChecked == true;
@@ -2806,6 +2808,8 @@ namespace Warden
             UpdateHowTo();
             lblModuleBenchmark.Text     = Loc.Get("ModuleBenchmark");
             lblModuleBenchmarkDesc.Text = Loc.Get("ModuleBenchmarkDesc");
+            lblModuleDeviceBattery.Text     = Loc.Get("ModuleDeviceBattery");
+            lblModuleDeviceBatteryDesc.Text = Loc.Get("ModuleDeviceBatteryDesc");
             lblBenchmarkHotkey.Text     = Loc.Get("BenchmarkHotkey");
             lblBenchmarkWarmup.Text     = Loc.Get("BenchmarkWarmup");
             lblBenchmarkWarmupDesc.Text = Loc.Get("BenchmarkWarmupDesc");

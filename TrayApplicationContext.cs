@@ -38,6 +38,9 @@ namespace Warden
         public BenchmarkStore Benchmarks { get; }
         private GlobalHotkey? _hotkey;
         private string? _hotkeyKey;
+
+        // Kulaklık/fare pil ikonları (modül açıkken)
+        private readonly BatteryTrayIcons _battery;
         /// <summary>Kısayol kaydedildi mi (başka uygulama almışsa false); modül kapalıysa null.</summary>
         public bool? HotkeyRegistered { get; private set; }
         /// <summary>Benchmark sayfasındaki "sonraki kaydın etiketi"; boşsa "Kayıt N".</summary>
@@ -128,6 +131,7 @@ namespace Warden
                 Text = "Warden",
                 Visible = true
             };
+            _battery = new BatteryTrayIcons(_app.Dispatcher, Log);
             _trayIcon.MouseClick += (s, e) =>
             {
                 if (e.Button == MouseButtons.Left)
@@ -275,6 +279,13 @@ namespace Warden
             }
 
             ApplyBenchmarkHotkey();
+            ApplyDeviceBattery();
+        }
+
+        private void ApplyDeviceBattery()
+        {
+            if (Config.ModuleDeviceBattery) _battery.Start();
+            else _battery.Stop();
         }
 
         // ── Benchmark ───────────────────────────────────────────────────
@@ -492,6 +503,7 @@ namespace Warden
                 StartDeviceEnforcement();
 
                 ApplyBenchmarkHotkey();
+                ApplyDeviceBattery();
             }
             catch (Exception ex)
             {
@@ -1400,6 +1412,7 @@ namespace Warden
                 if (run != null) Benchmarks.Save(run);
             });
             Safe(() => _hotkey?.Dispose());
+            Safe(() => _battery.Dispose());
             Safe(() => _watcher?.Stop());
             Safe(() => Recorder.Dispose());
             Safe(() => Telemetry.Dispose());

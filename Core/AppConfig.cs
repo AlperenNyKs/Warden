@@ -16,6 +16,7 @@ namespace Warden
         public bool ModuleHardware { get; set; } = true;     // sensörler, sıcaklık alarmı, CSV kaydı
         public bool ModuleGpuProfile { get; set; } = true;   // Afterburner profil geçişi (ModuleHardware gerekir)
         public bool ModuleBenchmark { get; set; } = false;   // kayıt/karşılaştırma; global kısayol tuşu aldığı için varsayılan kapalı
+        public bool ModuleDeviceBattery { get; set; } = true; // kulaklık/fare pil yüzdesi tepside; desteklenen dongle yoksa ikon çıkmaz
 
         // Sol menüde gizlenen sekmeler (sayfa anahtarı: overview, profiles, devices, ...). Ayarlar her zaman görünür.
         public List<string> HiddenNavPages { get; set; } = new();
