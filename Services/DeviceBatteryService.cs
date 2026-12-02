@@ -89,7 +89,7 @@ namespace Warden
             {
                 _handle = handle;
                 _inputLength = inputLength;
-                _stream = new FileStream(handle, FileAccess.Read, 0, isAsync: true);
+                _stream = new FileStream(handle, FileAccess.ReadWrite, 0, isAsync: true);
             }
 
             public static HidDeviceStream? TryOpen(string path)
@@ -105,11 +105,13 @@ namespace Warden
             /// <summary>İsteği output raporu olarak gönderir, parse null olmayan bir değer döndürene kadar (en çok 1 sn) okur.</summary>
             public async Task<T?> QueryAsync<T>(byte[] request, Func<byte[], T?> parse)
             {
-                if (!Native.HidD_SetOutputReport(_handle, request, request.Length)) return default;
                 using var cts = new CancellationTokenSource(ReplyTimeout);
                 var buf = new byte[_inputLength];
                 try
                 {
+                    // Senkron HidD_SetOutputReport yerine overlapped yazma: kulaklık bağlanırken/uyanırken
+                    // dongle isteği bekletirse zaman aşımıyla iptal edilir, sorgu takılı kalmaz.
+                    await _stream.WriteAsync(request.AsMemory(), cts.Token).ConfigureAwait(false);
                     while (true)
                     {
                         int n = await _stream.ReadAsync(buf.AsMemory(), cts.Token).ConfigureAwait(false);
@@ -181,7 +183,6 @@ namespace Warden
             [DllImport("hid.dll")] private static extern bool HidD_FreePreparsedData(IntPtr data);
             [DllImport("hid.dll")] private static extern int HidP_GetCaps(IntPtr data, out HIDP_CAPS caps);
             [DllImport("hid.dll")] private static extern bool HidD_GetProductString(SafeFileHandle h, byte[] buffer, int length);
-            [DllImport("hid.dll", SetLastError = true)] public static extern bool HidD_SetOutputReport(SafeFileHandle h, byte[] report, int length);
 
             [DllImport("setupapi.dll", SetLastError = true)]
             private static extern IntPtr SetupDiGetClassDevs(ref Guid classGuid, IntPtr enumerator, IntPtr parent, int flags);
