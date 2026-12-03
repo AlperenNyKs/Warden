@@ -67,6 +67,9 @@ you played and how hot things got. Everything is modular: turn off what you don'
 - Customizable in Settings: show or hide each device, the low / critical thresholds (default 40% / 20%) and the
   normal, low, critical and charging colours. Grey when the device is off or asleep (last known level); the icon
   disappears when the dongle is unplugged.
+- The HyperX dongle sometimes stops answering until it is replugged. After about 3 minutes without an answer
+  Warden replugs it once in software (a USB port cycle, audio drops for a moment); right-click the headset icon →
+  **Reconnect dongle** to do it by hand.
 
 ### ⏱️ Benchmark *(optional module)*
 - You change the settings, Warden measures: start / stop a run with **Ctrl+Shift+F10** from inside the game.

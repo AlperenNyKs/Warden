@@ -49,6 +49,21 @@ namespace Warden
             return result;
         }
 
+        /// <summary>
+        /// Software replug of the HyperX dongle: it sometimes stops answering until it is replugged. The result is null
+        /// on success, otherwise the reason it failed. Audio drops for a second or two while the dongle comes back.
+        /// </summary>
+        public static string? ResetHyperXDongle()
+        {
+            foreach (var hid in HidInterface.Enumerate())
+            {
+                if (hid.VendorId != DeviceBattery.HyperXVendorId ||
+                    Array.IndexOf(DeviceBattery.HyperXCloud3SProductIds, hid.ProductId) < 0) continue;
+                return UsbPortCycler.CycleDeviceOf(hid.Path, $@"USB\VID_{hid.VendorId:X4}&PID_{hid.ProductId:X4}\");
+            }
+            return "dongle not found";
+        }
+
         private static async Task<BatteryReading> ReadHyperXAsync(HidInterface hid)
         {
             string name = hid.ProductName ?? "HyperX Cloud III S Wireless";
