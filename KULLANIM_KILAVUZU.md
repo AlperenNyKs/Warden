@@ -101,6 +101,7 @@ dotnet run -c Release
    - Desteklenen: **HyperX Cloud III S Wireless** ve **ATK fareler** (dongle ya da kabloyla).
    - Ayarlanabilir: kulaklığı / fareyi ayrı ayrı gösterme, düşük ve kritik eşikler (varsayılan %40 / %20) ve normal, düşük, kritik, şarj renkleri ("Sıfırla" varsayılanlara döndürür).
    - Gri = kapalı ya da uykuda (son bilinen değer). Dongle çıkarılınca ikon kaybolur.
+   - HyperX dongle'ı bazen çıkarılıp takılana kadar yanıt vermeyi bırakır. Yaklaşık 3 dakika yanıt gelmezse Warden dongle'ı yazılımla bir kez yeniden bağlar (ses bir an kesilir); elle yapmak için kulaklık ikonuna sağ tıklayıp **"Dongle'ı yeniden bağla"** seçin.
    - Fare uykudayken dongle pil sorusuna yanıt vermez; fareyi oynatınca bir dakika içinde güncellenir.
 
 12. **Kapatma:**

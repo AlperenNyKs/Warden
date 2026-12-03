@@ -49,6 +49,21 @@ namespace Warden
             return result;
         }
 
+        /// <summary>
+        /// Software replug of the HyperX dongle: it sometimes stops answering until it is replugged. The result is null
+        /// on success, otherwise the reason it failed. Audio drops for a second or two while the dongle comes back.
+        /// </summary>
+        public static string? ResetHyperXDongle()
+        {
+            foreach (var hid in HidInterface.Enumerate())
+            {
+                if (hid.VendorId != DeviceBattery.HyperXVendorId ||
+                    Array.IndexOf(DeviceBattery.HyperXCloud3SProductIds, hid.ProductId) < 0) continue;
+                return UsbPortCycler.CycleDeviceOf(hid.Path, $@"USB\VID_{hid.VendorId:X4}&PID_{hid.ProductId:X4}\");
+            }
+            return "dongle not found";
+        }
+
         private static async Task<BatteryReading> ReadHyperXAsync(HidInterface hid)
         {
             string name = hid.ProductName ?? "HyperX Cloud III S Wireless";
@@ -89,7 +104,7 @@ namespace Warden
             {
                 _handle = handle;
                 _inputLength = inputLength;
-                _stream = new FileStream(handle, FileAccess.Read, 0, isAsync: true);
+                _stream = new FileStream(handle, FileAccess.ReadWrite, 0, isAsync: true);
             }
 
             public static HidDeviceStream? TryOpen(string path)
@@ -105,11 +120,13 @@ namespace Warden
             /// <summary>İsteği output raporu olarak gönderir, parse null olmayan bir değer döndürene kadar (en çok 1 sn) okur.</summary>
             public async Task<T?> QueryAsync<T>(byte[] request, Func<byte[], T?> parse)
             {
-                if (!Native.HidD_SetOutputReport(_handle, request, request.Length)) return default;
                 using var cts = new CancellationTokenSource(ReplyTimeout);
                 var buf = new byte[_inputLength];
                 try
                 {
+                    // Senkron HidD_SetOutputReport yerine overlapped yazma: kulaklık bağlanırken/uyanırken
+                    // dongle isteği bekletirse zaman aşımıyla iptal edilir, sorgu takılı kalmaz.
+                    await _stream.WriteAsync(request.AsMemory(), cts.Token).ConfigureAwait(false);
                     while (true)
                     {
                         int n = await _stream.ReadAsync(buf.AsMemory(), cts.Token).ConfigureAwait(false);
@@ -181,7 +198,6 @@ namespace Warden
             [DllImport("hid.dll")] private static extern bool HidD_FreePreparsedData(IntPtr data);
             [DllImport("hid.dll")] private static extern int HidP_GetCaps(IntPtr data, out HIDP_CAPS caps);
             [DllImport("hid.dll")] private static extern bool HidD_GetProductString(SafeFileHandle h, byte[] buffer, int length);
-            [DllImport("hid.dll", SetLastError = true)] public static extern bool HidD_SetOutputReport(SafeFileHandle h, byte[] report, int length);
 
             [DllImport("setupapi.dll", SetLastError = true)]
             private static extern IntPtr SetupDiGetClassDevs(ref Guid classGuid, IntPtr enumerator, IntPtr parent, int flags);

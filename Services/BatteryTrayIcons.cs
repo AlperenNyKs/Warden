@@ -18,6 +18,10 @@ namespace Warden
     {
         private static readonly TimeSpan FirstPollDelay = TimeSpan.FromSeconds(3);
         private static readonly TimeSpan PollInterval = TimeSpan.FromMinutes(1);
+        private static readonly TimeSpan PollTimeout = TimeSpan.FromSeconds(20);
+        private static readonly TimeSpan ResumePollDelay = TimeSpan.FromSeconds(5);
+        private static readonly TimeSpan ReplugPollDelay = TimeSpan.FromSeconds(8);
+        private const int AutoResetAfterMisses = 3;   // about 3 minutes without an answer
 
         private readonly System.Windows.Threading.Dispatcher _dispatcher;
         private readonly Func<AppConfig> _config;
@@ -25,6 +29,7 @@ namespace Warden
         private readonly Dictionary<BatteryDeviceKind, Entry> _entries = new();
         private System.Threading.Timer? _timer;
         private int _polling;
+        private int _headsetMisses;   // consecutive polls where the dongle is plugged in but the headset gives no answer
         private List<BatteryReading>? _lastReadings;   // ayar değişince sorgu beklemeden yeniden çizmek için
 
         private sealed class Entry
@@ -33,6 +38,7 @@ namespace Warden
             public IntPtr HIcon;
             public int? LastPercent;
             public bool LastCharging;
+            public bool? Online;
         }
 
         public BatteryTrayIcons(System.Windows.Threading.Dispatcher dispatcher, Func<AppConfig> config, Action<string> log)
@@ -54,11 +60,39 @@ namespace Warden
         {
             if (_timer != null) return;
             _timer = new System.Threading.Timer(_ => Poll(), null, FirstPollDelay, PollInterval);
+            SystemEvents.PowerModeChanged += OnPowerModeChanged;
+        }
+
+        // Uykudan çıkınca dongle/cihazlar yeniden bağlanır: bir dakika beklemeden kısa süre sonra oku
+        private void OnPowerModeChanged(object sender, PowerModeChangedEventArgs e)
+        {
+            if (e.Mode != PowerModes.Resume) return;
+            _log("[Battery] Resumed from sleep, polling soon.");
+            try { _timer?.Change(ResumePollDelay, PollInterval); }
+            catch (ObjectDisposedException) { }
+        }
+
+        /// <summary>Software replug of the headset dongle, then a quick re-read. Safe from any thread.</summary>
+        private void ResetHeadsetDongle(string reason)
+        {
+            string? error = DeviceBatteryService.ResetHyperXDongle();
+            _log(error == null ? $"[Battery] Headset dongle replugged by software ({reason})."
+                               : $"[Battery] Headset dongle replug failed ({reason}): {error}");
+            if (error != null) return;
+            try { _timer?.Change(ReplugPollDelay, PollInterval); }
+            catch (ObjectDisposedException) { }
+        }
+
+        private void OnReconnectClicked()
+        {
+            _headsetMisses = 0;
+            System.Threading.Tasks.Task.Run(() => ResetHeadsetDongle("requested from the tray menu"));
         }
 
         /// <summary>Sorguyu durdurur ve tüm pil ikonlarını kaldırır.</summary>
         public void Stop()
         {
+            SystemEvents.PowerModeChanged -= OnPowerModeChanged;
             _timer?.Dispose();
             _timer = null;
             _lastReadings = null;
@@ -70,8 +104,15 @@ namespace Warden
             if (Interlocked.Exchange(ref _polling, 1) == 1) return;
             try
             {
-                var readings = await DeviceBatteryService.ReadAllAsync().ConfigureAwait(false);
+                // Okuma bir şekilde takılırsa bayrak bırakılır: sonraki sorgular durmaz
+                var readings = await DeviceBatteryService.ReadAllAsync().WaitAsync(PollTimeout).ConfigureAwait(false);
                 await _dispatcher.BeginInvoke(new Action(() => { if (_timer != null) Apply(readings); }));
+
+                // The dongle sometimes stops answering until it is replugged. A headset that is simply off
+                // also gets no answer, so only one automatic replug is tried per silent stretch.
+                var headset = readings.Find(r => r.Kind == BatteryDeviceKind.Headset);
+                if (headset == null || headset.Percent != null) _headsetMisses = 0;
+                else if (++_headsetMisses == AutoResetAfterMisses) ResetHeadsetDongle("no answer for " + _headsetMisses + " polls");
             }
             catch (Exception ex)
             {
@@ -98,7 +139,21 @@ namespace Warden
                 if (!_entries.TryGetValue(r.Kind, out var e))
                 {
                     e = new Entry { Icon = new NotifyIcon() };
+                    if (r.Kind == BatteryDeviceKind.Headset)
+                    {
+                        var menu = new ContextMenuStrip();
+                        menu.Items.Add(Loc.Get("BatteryReconnect"), null, (_, _) => OnReconnectClicked());
+                        e.Icon.ContextMenuStrip = menu;
+                    }
                     _entries[r.Kind] = e;
+                }
+                // Bağlantı değişimlerini logla: bir dahaki "değer gelmiyor" şikâyetinde ne olduğu görünsün
+                bool online = r.Percent != null;
+                if (online != e.Online)
+                {
+                    _log(online ? $"[Battery] {r.Kind} online: {r.Percent}%{(r.Charging ? " (charging)" : "")}"
+                                : $"[Battery] {r.Kind} not answering (off, asleep or out of range).");
+                    e.Online = online;
                 }
                 if (r.Percent != null)
                 {
@@ -125,6 +180,7 @@ namespace Warden
             if (!_entries.Remove(kind, out var e)) return;
             e.Icon.Visible = false;
             e.Icon.Icon?.Dispose();
+            e.Icon.ContextMenuStrip?.Dispose();
             e.Icon.Dispose();
             if (e.HIcon != IntPtr.Zero) DestroyIcon(e.HIcon);
         }
