@@ -20,8 +20,7 @@ namespace Warden
         private static readonly TimeSpan PollInterval = TimeSpan.FromMinutes(1);
         private static readonly TimeSpan PollTimeout = TimeSpan.FromSeconds(20);
         private static readonly TimeSpan ResumePollDelay = TimeSpan.FromSeconds(5);
-        private static readonly TimeSpan ReplugPollDelay = TimeSpan.FromSeconds(8);
-        private const int AutoResetAfterMisses = 3;   // about 3 minutes without an answer
+        private const int StallPolls = 2;   // tek okuma yetmez: yeni açılan kulaklık da bir an yanıt vermeyebilir
 
         private readonly System.Windows.Threading.Dispatcher _dispatcher;
         private readonly Func<AppConfig> _config;
@@ -29,7 +28,6 @@ namespace Warden
         private readonly Dictionary<BatteryDeviceKind, Entry> _entries = new();
         private System.Threading.Timer? _timer;
         private int _polling;
-        private int _headsetMisses;   // consecutive polls where the dongle is plugged in but the headset gives no answer
         private List<BatteryReading>? _lastReadings;   // ayar değişince sorgu beklemeden yeniden çizmek için
 
         private sealed class Entry
@@ -39,6 +37,7 @@ namespace Warden
             public int? LastPercent;
             public bool LastCharging;
             public bool? Online;
+            public int StalledPolls;   // art arda kaç okumada dongle takılı kaldı
         }
 
         public BatteryTrayIcons(System.Windows.Threading.Dispatcher dispatcher, Func<AppConfig> config, Action<string> log)
@@ -72,23 +71,6 @@ namespace Warden
             catch (ObjectDisposedException) { }
         }
 
-        /// <summary>Software replug of the headset dongle, then a quick re-read. Safe from any thread.</summary>
-        private void ResetHeadsetDongle(string reason)
-        {
-            string? error = DeviceBatteryService.ResetHyperXDongle();
-            _log(error == null ? $"[Battery] Headset dongle replugged by software ({reason})."
-                               : $"[Battery] Headset dongle replug failed ({reason}): {error}");
-            if (error != null) return;
-            try { _timer?.Change(ReplugPollDelay, PollInterval); }
-            catch (ObjectDisposedException) { }
-        }
-
-        private void OnReconnectClicked()
-        {
-            _headsetMisses = 0;
-            System.Threading.Tasks.Task.Run(() => ResetHeadsetDongle("requested from the tray menu"));
-        }
-
         /// <summary>Sorguyu durdurur ve tüm pil ikonlarını kaldırır.</summary>
         public void Stop()
         {
@@ -106,13 +88,7 @@ namespace Warden
             {
                 // Okuma bir şekilde takılırsa bayrak bırakılır: sonraki sorgular durmaz
                 var readings = await DeviceBatteryService.ReadAllAsync().WaitAsync(PollTimeout).ConfigureAwait(false);
-                await _dispatcher.BeginInvoke(new Action(() => { if (_timer != null) Apply(readings); }));
-
-                // The dongle sometimes stops answering until it is replugged. A headset that is simply off
-                // also gets no answer, so only one automatic replug is tried per silent stretch.
-                var headset = readings.Find(r => r.Kind == BatteryDeviceKind.Headset);
-                if (headset == null || headset.Percent != null) _headsetMisses = 0;
-                else if (++_headsetMisses == AutoResetAfterMisses) ResetHeadsetDongle("no answer for " + _headsetMisses + " polls");
+                await _dispatcher.BeginInvoke(new Action(() => { if (_timer != null) { Apply(readings); TrackStall(readings); } }));
             }
             catch (Exception ex)
             {
@@ -139,12 +115,6 @@ namespace Warden
                 if (!_entries.TryGetValue(r.Kind, out var e))
                 {
                     e = new Entry { Icon = new NotifyIcon() };
-                    if (r.Kind == BatteryDeviceKind.Headset)
-                    {
-                        var menu = new ContextMenuStrip();
-                        menu.Items.Add(Loc.Get("BatteryReconnect"), null, (_, _) => OnReconnectClicked());
-                        e.Icon.ContextMenuStrip = menu;
-                    }
                     _entries[r.Kind] = e;
                 }
                 // Bağlantı değişimlerini logla: bir dahaki "değer gelmiyor" şikâyetinde ne olduğu görünsün
@@ -165,6 +135,8 @@ namespace Warden
                 SetIcon(e, Render(r.Kind, e.LastPercent, level));
                 e.Icon.Text = Truncate(r.Percent != null
                     ? Loc.Format(r.Charging ? "BatteryTipCharging" : "BatteryTip", r.Name, r.Percent)
+                    : r.DongleStalled
+                        ? Loc.Format("BatteryTipStalled", r.Name)
                     : e.LastPercent != null
                         ? Loc.Format("BatteryTipOffLast", r.Name, e.LastPercent)
                         : Loc.Format("BatteryTipOff", r.Name));
@@ -175,12 +147,27 @@ namespace Warden
                 if (!seen.Contains(kind)) Remove(kind);   // dongle çıkarıldı
         }
 
+        /// <summary>
+        /// Dongle yanıtları iletmiyorsa bunu yazılım düzeltemez: kullanıcıya bir kez "çıkarıp tak" bildirimi gösterilir.
+        /// Apply'dan ayrı: Refresh aynı okumayı yeniden çizerken sayaç artmasın.
+        /// </summary>
+        private void TrackStall(List<BatteryReading> readings)
+        {
+            foreach (var r in readings)
+            {
+                if (!_entries.TryGetValue(r.Kind, out var e)) continue;
+                e.StalledPolls = r.DongleStalled ? e.StalledPolls + 1 : 0;
+                if (e.StalledPolls != StallPolls) continue;
+                _log($"[Battery] {r.Kind} dongle stalled: headset connected but no battery reply; needs a physical replug.");
+                e.Icon.ShowBalloonTip(10000, "Warden", Loc.Format("BatteryStalledNotice", r.Name), ToolTipIcon.Info);
+            }
+        }
+
         private void Remove(BatteryDeviceKind kind)
         {
             if (!_entries.Remove(kind, out var e)) return;
             e.Icon.Visible = false;
             e.Icon.Icon?.Dispose();
-            e.Icon.ContextMenuStrip?.Dispose();
             e.Icon.Dispose();
             if (e.HIcon != IntPtr.Zero) DestroyIcon(e.HIcon);
         }

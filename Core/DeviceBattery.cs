@@ -4,8 +4,11 @@ namespace Warden
 {
     public enum BatteryDeviceKind { Headset, Mouse }
 
-    /// <summary>Bir cihazdan okunan pil durumu. Percent null = cihaz kapalı/uykuda (dongle takılı ama yanıt yok).</summary>
-    public sealed record BatteryReading(BatteryDeviceKind Kind, string Name, int? Percent, bool Charging);
+    /// <summary>
+    /// Bir cihazdan okunan pil durumu. Percent null = cihaz kapalı/uykuda (dongle takılı ama yanıt yok).
+    /// DongleStalled = kulaklık bağlı ama dongle yanıtlarını iletmiyor; yalnızca dongle'ı çıkarıp takmak düzeltir.
+    /// </summary>
+    public sealed record BatteryReading(BatteryDeviceKind Kind, string Name, int? Percent, bool Charging, bool DongleStalled = false);
 
     /// <summary>
     /// Kablosuz cihazların pil protokolleri (üretici yazılımı gerekmez; dongle'a doğrudan HID raporu gönderilir).
@@ -53,6 +56,16 @@ namespace Warden
         public const byte HyperXReportId = 0x0C;
         public const byte HyperXCmdBattery = 0x06;
         public const byte HyperXCmdCharging = 0x48;
+        public const byte HyperXCmdLink = 0x02;   // dongle kendisi yanıtlar: 2 = kulaklık bağlı
+
+        /// <summary>
+        /// Dongle, elektrik aldıktan sonraki ilk USB tanınmasında tanımlayıcı isteğinin boyutuna bakar; Windows'tan farklı
+        /// soran biri (PC açılışında BIOS/UEFI) ilk olursa kulaklığın yanıtlarını iletmediği bir moda girer. Ses çalışır ama
+        /// pil okunamaz. Mod elektriği kesilene kadar sürer: USB portunu yazılımla sıfırlamak (cycle port) düzeltmez, denendi.
+        /// Belirtisi: bağlantı sorusuna "bağlı" der, pil sorusuna hiç yanıt vermez.
+        /// Kaynak: LennardKittner/HyperHeadset #36; cihazda doğrulandı.
+        /// </summary>
+        public static bool IsHyperXDongleStalled(int? batteryReply, int? linkReply) => batteryReply == null && linkReply == 2;
 
         public static byte[] HyperXRequest(byte command)
         {

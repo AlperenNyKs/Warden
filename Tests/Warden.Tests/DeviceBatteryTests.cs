@@ -37,6 +37,17 @@ namespace Warden.Tests
         }
 
         [Fact]
+        public void HyperXStall_ConnectedButNoBatteryReply()
+        {
+            // Takılı dongle'dan gerçek yanıt: "bağlı" (2) diyor, pil sorusu yanıtsız
+            int? link = DeviceBattery.ParseHyperXReply(Hex("0C 02 03 01 00 02 02 00 00 00"), DeviceBattery.HyperXCmdLink);
+            Assert.True(DeviceBattery.IsHyperXDongleStalled(null, link));
+            Assert.False(DeviceBattery.IsHyperXDongleStalled(null, 1));      // kulaklık bağlı değil
+            Assert.False(DeviceBattery.IsHyperXDongleStalled(null, null));   // dongle'dan hiç yanıt yok
+            Assert.False(DeviceBattery.IsHyperXDongleStalled(0xFF, link));   // pil sorusu yanıtlandı: takılı değil
+        }
+
+        [Fact]
         public void AtkRequest_HasChecksum()
         {
             Assert.Equal(Hex("08 04 00 00 00 00 00 00 00 00 00 00 00 00 00 00 49"), DeviceBattery.AtkRequest(DeviceBattery.AtkCmdBattery));
