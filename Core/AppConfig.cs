@@ -18,6 +18,8 @@ namespace Warden
         public bool ModuleBenchmark { get; set; } = false;   // kayıt/karşılaştırma; global kısayol tuşu aldığı için varsayılan kapalı
         public bool ModuleDeviceBattery { get; set; } = true; // kulaklık/fare pil yüzdesi tepside; desteklenen dongle yoksa ikon çıkmaz
 
+        public bool ModuleNetwork { get; set; } = false;     // uygulama başına internet + ping; sürekli ölçüm ve dışarı ping attığı için varsayılan kapalı
+
         // Pil ikonları: cihaz başına aç/kapa, eşikler (%) ve renkler (#RRGGBB)
         public bool BatteryShowHeadset { get; set; } = true;
         public bool BatteryShowMouse { get; set; } = true;

@@ -41,6 +41,9 @@ namespace Warden
 
         // Kulaklık/fare pil ikonları (modül açıkken)
         private readonly BatteryTrayIcons _battery;
+
+        /// <summary>Uygulama başına internet kullanımı ve ping (modül açıkken, pencere kapalıyken de).</summary>
+        public NetworkMonitorService Network { get; }
         /// <summary>Kısayol kaydedildi mi (başka uygulama almışsa false); modül kapalıysa null.</summary>
         public bool? HotkeyRegistered { get; private set; }
         /// <summary>Benchmark sayfasındaki "sonraki kaydın etiketi"; boşsa "Kayıt N".</summary>
@@ -131,6 +134,7 @@ namespace Warden
                 Text = "Warden",
                 Visible = true
             };
+            Network = new NetworkMonitorService(Log);
             _battery = new BatteryTrayIcons(_app.Dispatcher, () => Config, Log);
             _trayIcon.MouseClick += (s, e) =>
             {
@@ -280,6 +284,13 @@ namespace Warden
 
             ApplyBenchmarkHotkey();
             ApplyDeviceBattery();
+            ApplyNetworkMonitor();
+        }
+
+        private void ApplyNetworkMonitor()
+        {
+            if (Config.ModuleNetwork) Network.Start();
+            else Network.Stop();
         }
 
         private void ApplyDeviceBattery()
@@ -504,6 +515,8 @@ namespace Warden
 
                 ApplyBenchmarkHotkey();
                 ApplyDeviceBattery();
+                if (!Network.IsRunning) NetworkTraceSession.StopOrphan();   // önceki çökmeden kalan ölçüm oturumu
+                ApplyNetworkMonitor();
             }
             catch (Exception ex)
             {
@@ -1413,6 +1426,7 @@ namespace Warden
             });
             Safe(() => _hotkey?.Dispose());
             Safe(() => _battery.Dispose());
+            Safe(() => Network.Dispose());
             Safe(() => _watcher?.Stop());
             Safe(() => Recorder.Dispose());
             Safe(() => Telemetry.Dispose());
