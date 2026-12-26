@@ -71,6 +71,18 @@ you played and how hot things got. Everything is modular: turn off what you don'
   the battery level until it is physically replugged (audio keeps working). Software cannot clear this, so Warden
   detects it and shows a notification asking you to replug the dongle.
 
+### 🌐 Network usage *(optional module)*
+- Which app or service is using the internet **right now**: download, upload and total per app. `svchost.exe` is split
+  into the actual Windows services (Windows Update, Delivery Optimization, ...).
+- Measured from the Windows kernel's own network events (ETW), byte by byte: nothing is sampled or estimated, and
+  figures arrive about 0.15 s after each one-second window closes. No driver, no packet capture; contents are never read.
+- Ping to your router and to the internet every second, with a 5-minute chart: hover any moment to see who was using
+  the line.
+- **Ping spike log:** spikes are recorded with the likely cause (traffic from this PC, the link to your router, or
+  beyond it), also while you are in a game.
+- App figures are payload; the Download / Upload cards come from the network adapter and include packet headers, so they
+  read slightly higher. With a full-tunnel VPN on, the same traffic can show under both the app and the VPN service.
+
 ### ⏱️ Benchmark *(optional module)*
 - You change the settings, Warden measures: start / stop a run with **Ctrl+Shift+F10** from inside the game.
 - Records FPS and frame times from **RTSS** (comes with MSI Afterburner) plus CPU / GPU temperature, power, clock
@@ -121,6 +133,7 @@ setup is verified against the release's SHA256 digest before it runs. Your setti
 | Integration | Used for |
 |---|---|
 | **SteelSeries GG local API** | Reads `coreProps.json` to find the local Sonar server on `127.0.0.1` and switch presets. |
+| **Windows ETW (Kernel-Network)** | Bytes sent / received per process for the network module. |
 | **LibreHardwareMonitor** | CPU / GPU sensors (with the PawnIO driver for CPU sensors). |
 | **MSI Afterburner command line** | Applies `-Profile1` … `-Profile5`. |
 | **Windows Core Audio API** | Enumerates and disables audio endpoints. |
@@ -173,6 +186,9 @@ person installing or operating it, with these exceptions:
 * **Update check:** at startup and every 6 hours Warden asks the GitHub API (`api.github.com`) for the latest
   release of this repository, and downloads the new setup from GitHub when you choose to install it. You can turn
   this off in Settings → Updates. GitHub's [privacy statement](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement) applies to these requests.
+* **Network module (off by default):** while it is on, Warden sends one ping (ICMP echo, no data about you) per second to
+  your router and to `1.1.1.1` (Cloudflare's public DNS) to measure latency. Which apps use the network is measured and
+  shown on your computer only; it is kept in memory and never saved or sent.
 * **SteelSeries GG / Sonar:** Warden talks to the local GG service on `127.0.0.1` only (your own computer).
 
 All settings, game history and recordings stay on your computer in `%AppData%\Warden`.

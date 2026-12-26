@@ -104,5 +104,17 @@ dotnet run -c Release
    - HyperX dongle'ının bilinen bir yazılım hatası var: PC açılırken takılıysa, çıkarılıp yeniden takılana kadar pil bilgisini iletmeyebilir (ses çalışmaya devam eder). Bunu yazılımla düzeltmek mümkün değil; Warden durumu algılar ve dongle'ı çıkarıp takmanız için bildirim gösterir.
    - Fare uykudayken dongle pil sorusuna yanıt vermez; fareyi oynatınca bir dakika içinde güncellenir.
 
-12. **Kapatma:**
+12. **Ağ kullanımı (Ayarlar → Modüller → Ağ kullanımı; varsayılan kapalı):**
+   - Şu an hangi uygulama ve hizmetin ne kadar indirme / yükleme yaptığını saniyede bir gösterir. `svchost.exe` tek satır değildir, içindeki asıl hizmetin adıyla (ör. Windows Update) ayrılır.
+   - Ölçüm Windows çekirdeğinin ağ olaylarından (ETW) bayt bayt yapılır; tahmin ya da örnekleme yoktur, sonuç her saniyenin bitiminden yaklaşık 0,15 sn sonra gelir. Sürücü yüklenmez, trafiğin içeriği okunmaz.
+   - **Grafik:** Son 5 dakikanın hızı ve pingi. Üzerine gelince o saniyede hattı kimin kullandığı yazar.
+   - **Ping sıçramaları:** Pencere kapalıyken ve oyundayken de kaydedilir (son 50 olay, Warden kapanınca silinir). Nasıl okunur:
+     - *Bu bilgisayarın trafiği* → adı yazan uygulamayı durdurun ya da hızını sınırlayın.
+     - *Bilgisayar ile modem arası* → Wi-Fi sinyali, kablo veya modem.
+     - *Neden bu bilgisayar gibi görünmüyor* → internet sağlayıcısı veya evdeki başka bir cihaz (telefon, TV, konsol). Bunlar buradan görülemez.
+   - Neden satırı bir tahmindir: o anki trafik, ping iyiyken görülen trafikle karşılaştırılır.
+   - İndirme / Yükleme kutuları ağ kartının sayacıdır ve paket başlıklarını da içerir; bu yüzden uygulamaların toplamından biraz yüksektir. Tüm trafiği taşıyan bir VPN açıkken aynı trafik hem uygulamada hem VPN hizmetinde görünebilir.
+   - Açıkken modeme ve `1.1.1.1` adresine saniyede bir ping gönderilir. Arka planda işlemci yükü çok küçüktür (normal kullanımda bir çekirdeğin %2'sinden az); kapalıyken hiçbir şey çalışmaz.
+
+13. **Kapatma:**
    - Sistem tepsisindeki kalkan ikonuna sağ tıklayıp **"Çıkış"** (İngilizcede "Exit") diyerek tamamen kapatabilirsiniz. Pencereyi çarpıdan (X) kapatmak uygulamayı kapatmaz, tepside sessizce korumaya devam eder.
