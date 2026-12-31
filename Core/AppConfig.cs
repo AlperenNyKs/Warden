@@ -4,7 +4,7 @@ using System.Linq;
 
 namespace Warden
 {
-    public class AppConfig
+    public partial class AppConfig
     {
         public const int MinCheckIntervalMs = 250;
         public const int MaxCheckIntervalMs = 60000;
@@ -133,6 +133,8 @@ namespace Warden
                                                       .Distinct(StringComparer.OrdinalIgnoreCase)
                                                       .ToList();
 
+            NormalizeGameProfiles();
+
             DisabledDevices ??= new();
             DisabledDeviceNames ??= new();
             HiddenNavPages ??= new();
@@ -192,6 +194,7 @@ namespace Warden
                 DiscoveredGames.RemoveAll(g => g.Equals(exe, StringComparison.OrdinalIgnoreCase));
                 DiscoveredGameNames.Remove(exe);
                 Rules.Remove(exe);
+                GameProfiles.Remove(exe);
                 // Yeniden kurulursa profil tekrar atanabilsin
                 GgAutoAssigned.RemoveAll(g => g.Equals(exe, StringComparison.OrdinalIgnoreCase));
             }
