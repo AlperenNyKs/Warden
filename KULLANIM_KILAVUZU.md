@@ -22,13 +22,13 @@
   - `logs\crash.log` → Olası hata kayıtları
 
 > ⚠️ **"Windows ile başlat" yalnızca korumalı klasörde çalışır.** Warden oturum açılışında yönetici yetkisiyle
-> başlatılır. `D:\Warden\bin\...` gibi standart kullanıcının yazabildiği bir klasörden çalışırsa, herhangi bir
+> başlatılır. `C:\Projeler\Warden\bin\...` gibi standart kullanıcının yazabildiği bir klasörden çalışırsa, herhangi bir
 > program `Warden.exe`'yi veya bir DLL'ini değiştirip yönetici yetkisi kazanabilir; bu yüzden Warden orada
 > başlangıç görevi oluşturmaz. Setup ile Program Files'a kurmak bu sorunu çözer.
 
 ### Geliştirici: kaynaktan çalıştırma
 ```powershell
-cd D:\Warden
+cd C:\Projeler\Warden
 dotnet run -c Release
 ```
 
