@@ -48,7 +48,7 @@ namespace Warden
         IReadOnlyList<SonarConfig> IPageHost.SonarPresets => _availablePresets;
         bool IPageHost.SonarConnected => _sonarConnected;
         string IPageHost.LastPresetName => _lastPresetName;
-        IReadOnlyList<(string Key, string Label)> IPageHost.NavEntries => NavItems.Select(n => (n.Key, n.Label.Text)).ToList();
+        IReadOnlyList<(string Key, string Label)> IPageHost.NavEntries => HideablePages.Select(p => (p, Loc.Get(PageLabels[p]))).ToList();
         void IPageHost.ShowPage(string page) => ShowPage(page);
         void IPageHost.ApplyLanguage() => ApplyLanguage();
 
@@ -101,31 +101,20 @@ namespace Warden
             {
                 ApplyPageTelemetryDemand();
 
-                // Gizli pencerede sonsuz animasyon boşuna çalışmasın
-                if (_pulseAnimation != null)
-                {
-                    if (this.IsVisible) _pulseAnimation.Resume(ledStatus);
-                    else _pulseAnimation.Pause(ledStatus);
-                }
-
                 // GG açılışta kapalıysa preset listesi boş kalıyordu; pencere her açıldığında tekrar dene
                 if (this.IsVisible)
                 {
                     RefreshPresetsIfNeeded();
+                    CheckAfterburner();
+                    RenderSystemState();
                     if (_context.LastSnapshot != null) UpdateGpuData(_context.LastSnapshot);
                 }
             };
 
             LoadInitialConfig();
             _ = LoadSonarPresetsAsync();
-            ShowPage(NavItems.FirstOrDefault(n => !_context.Config.HiddenNavPages.Contains(n.Key)).Key ?? "settings");
+            ShowPage(HideablePages.FirstOrDefault(p => !_context.Config.HiddenNavPages.Contains(p)) ?? "settings");
 
-            // Status LED pulse animasyonunu başlat (kontrol edilebilir: pencere gizliyken duraklatılır)
-            Loaded += (s, e) =>
-            {
-                _pulseAnimation = (System.Windows.Media.Animation.Storyboard)FindResource("PulseAnimation");
-                _pulseAnimation.Begin(ledStatus, isControllable: true);
-            };
         }
 
         private async void MainWindow_SizeChanged(object sender, SizeChangedEventArgs e)
@@ -152,7 +141,6 @@ namespace Warden
             }
         }
         private bool _isSavingSize = false;
-        private System.Windows.Media.Animation.Storyboard? _pulseAnimation;
 
         // ══════════════════════════════════════════════════════════════
         //  Window chrome
@@ -225,37 +213,141 @@ namespace Warden
         // ══════════════════════════════════════════════════════════════
         //  Sidebar Navigation
         // ══════════════════════════════════════════════════════════════
-        private void BtnNavHome_Click(object sender, RoutedEventArgs e)
-            => ShowPage("profiles");
-
-        private void BtnNavSettings_Click(object sender, RoutedEventArgs e)
-            => ShowPage("settings");
-
-        private void BtnNavHistory_Click(object sender, RoutedEventArgs e) => ShowPage("history");
-        private void BtnNavBenchmark_Click(object sender, RoutedEventArgs e) => ShowPage("benchmark");
-        private void BtnNavNetwork_Click(object sender, RoutedEventArgs e) => ShowPage("network");
-        private void BtnNavNotify_Click(object sender, RoutedEventArgs e) => ShowPage("notifications");
-
-        private void BtnNavStatus_Click(object sender, RoutedEventArgs e)
-            => ShowPage("status");
-
-        private void BtnNavOverview_Click(object sender, RoutedEventArgs e)
-            => ShowPage("overview");
-
-        // ── Sol alttaki Sonar göstergesi ──
-        private void SetSonarIndicator(Color color)
+        // Menü: grup → sayfaları. Birden çok sayfalı grupta sayfalar üstte sekme olur.
+        private static readonly (string Label, string Icon, string[] Pages)[] NavGroups =
         {
-            ledStatus.Fill = new SolidColorBrush(color);
-            txtSonarLabel.Foreground = new SolidColorBrush(color);
+            ("NavGroupPanel",       "M3,3 H10 V12 H3 Z M14,3 H21 V8 H14 Z M14,12 H21 V21 H14 Z M3,16 H10 V21 H3 Z", new[] { "overview" }),
+            ("NavGroupGames",       "M7,7 H17 A5,5 0 0 1 21.6,14 C21,17.500 18,18.500 16.500,15.500 L16,14.500 H8 L7.500,15.500 C6,18.500 3,17.500 2.400,14 A5,5 0 0 1 7,7 M8,9.500 V12.500 M6.500,11 H9.500 M16,11 H16.1", new[] { "profiles", "history" }),
+            ("NavGroupPerformance", "M3,12 H7 L10,4 L14,20 L17,12 H21", new[] { "telemetry", "gpu", "benchmark" }),
+            ("NavGroupNetwork",     "M7,20 V4 M3,8 L7,4 L11,8 M17,4 V20 M13,16 L17,20 L21,16", new[] { "network" }),
+            ("NavGroupAudio",       "M4,9 V15 H8 L13,19 V5 L8,9 Z M17,9 A4,4 0 0 1 17,15", new[] { "devices" }),
+            ("NavGroupNotify",      "M6,17 V11 A6,6 0 0 1 18,11 V17 L20,19 H4 Z M10,22 H14", new[] { "notifications" }),
+            ("NavGroupSettings",    "M12,9 A3,3 0 1 1 12,15 A3,3 0 1 1 12,9 M12,2 V5 M12,19 V22 M4.2,4.2 L6.3,6.3 M17.7,17.7 L19.8,19.8 M2,12 H5 M19,12 H22 M4.2,19.8 L6.3,17.7 M17.7,6.3 L19.8,4.2", new[] { "settings", "status" })
+        };
+
+        private static readonly Dictionary<string, string> PageLabels = new()
+        {
+            ["overview"] = "NavShortOverview", ["profiles"] = "NavShortSonar", ["history"] = "NavShortHistory",
+            ["telemetry"] = "NavShortSensors", ["gpu"] = "NavShortGpu", ["benchmark"] = "NavShortBenchmark",
+            ["network"] = "NavShortNetwork", ["devices"] = "NavShortAudio", ["notifications"] = "NavShortNotify",
+            ["settings"] = "NavShortSettings", ["status"] = "NavShortStatus"
+        };
+
+        // Gizlenebilen sayfalar (Ayarlar hariç: gizlenirse geri dönülemez)
+        private static IEnumerable<string> HideablePages => NavGroups.SelectMany(g => g.Pages).Where(p => p != "settings");
+
+        private PageBase PageOf(string page) => page switch
+        {
+            "overview"  => pageOverview,      "profiles"  => pageProfiles,  "history"  => pageHistory,
+            "telemetry" => pageTelemetry,     "gpu"       => pageGpuMonitor, "benchmark" => pageBenchmark,
+            "network"   => pageNetwork,       "devices"   => pageDeviceManager, "notifications" => pageNotify,
+            "status"    => pageStatus,        _           => pageSettings
+        };
+
+        /// <summary>Sol menüyü ve üstteki sekmeleri açık sayfaya, gizlenen sayfalara ve kapalı modüllere göre çizer.</summary>
+        private void RenderNav()
+        {
+            var hidden = _context.Config.HiddenNavPages;
+            bool IsOff(string page) => ModuleOfPage(page) is string module && !IsModuleOn(module);
+
+            pnlNav.Children.Clear();
+            pnlTabs.Children.Clear();
+            foreach (var (label, icon, pages) in NavGroups)
+            {
+                bool active = pages.Contains(_currentPage);
+                var visible = pages.Where(p => !hidden.Contains(p) || p == _currentPage).ToList();
+                if (visible.Count == 0) continue;
+
+                var content = new StackPanel { Orientation = System.Windows.Controls.Orientation.Horizontal };
+                var button = new Button { Style = (Style)FindResource("NavButton"), Content = content };
+                button.Foreground = (Brush)FindResource(active ? "Accent" : "TxtSecond");
+                if (active) button.Background = (Brush)FindResource("AccentDim");
+                button.Opacity = visible.All(IsOff) ? 0.5 : 1;
+                content.Children.Add(new Viewbox
+                {
+                    Width = 18, Height = 18, Margin = new Thickness(0, 0, 12, 0),
+                    Child = new Canvas
+                    {
+                        Width = 24, Height = 24,
+                        Children =
+                        {
+                            new System.Windows.Shapes.Path
+                            {
+                                Data = Geometry.Parse(icon), Stroke = button.Foreground, StrokeThickness = 1.8, StrokeLineJoin = PenLineJoin.Round,
+                                StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round
+                            }
+                        }
+                    }
+                });
+                content.Children.Add(new TextBlock { Text = Loc.Get(label), VerticalAlignment = VerticalAlignment.Center });
+                System.Windows.Automation.AutomationProperties.SetName(button, Loc.Get(label));
+                string target = visible[0];
+                button.Click += (s, e) => ShowPage(target);
+                pnlNav.Children.Add(button);
+
+                if (!active || visible.Count < 2) continue;
+                foreach (string page in visible)
+                {
+                    bool current = page == _currentPage;
+                    var tab = new Button
+                    {
+                        Style = (Style)FindResource("TabButton"), Content = Loc.Get(PageLabels[page]), Opacity = IsOff(page) ? 0.5 : 1
+                    };
+                    if (current)
+                    {
+                        tab.Foreground = (Brush)FindResource("TxtPrimary");
+                        tab.BorderBrush = (Brush)FindResource("Accent");
+                    }
+                    tab.Click += (s, e) => ShowPage(page);
+                    pnlTabs.Children.Add(tab);
+                }
+            }
+            pnlTabs.Visibility = pnlTabs.Children.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
         }
 
-        private void SonarWidget_ToolTipOpening(object sender, System.Windows.Controls.ToolTipEventArgs e)
+        // ── Sol alttaki durum satırları ──
+        private string _connectionText = "", _activePresetText = "";
+        private bool _afterburnerChecked, _afterburnerFound;
+
+        private void RenderSystemState()
         {
-            string preset = string.IsNullOrWhiteSpace(txtActivePreset.Text) ? "" : "\n" + txtActivePreset.Text;
-            sonarWidget.ToolTip = $"{txtConnectionStatus.Text}{preset}\n{Loc.Get("SonarWidgetHint")}";
+            var cfg = _context.Config;
+            void Line(TextBlock value, string text, string brush)
+            {
+                value.Text = text;
+                value.Foreground = (Brush)FindResource(brush);
+            }
+            if (!cfg.ModuleSonar) Line(txtStateSonar, Loc.Get("OvOff"), "TxtMuted");
+            else if (_isLoadingPresets && !_sonarConnected) Line(txtStateSonar, "…", "TxtMuted");
+            else Line(txtStateSonar, Loc.Get(_sonarConnected ? "OvConnected" : "OvDisconnected"), _sonarConnected ? "Green" : "Amber");
+
+            if (!cfg.ModuleGpuProfile) Line(txtStateAfterburner, Loc.Get("OvOff"), "TxtMuted");
+            else if (!_afterburnerChecked) Line(txtStateAfterburner, "…", "TxtMuted");
+            else Line(txtStateAfterburner, Loc.Get(_afterburnerFound ? "OvReady" : "OvMissing"), _afterburnerFound ? "Green" : "Amber");
+
+            bool alarm = cfg.ModuleHardware && cfg.TempAlarmEnabled;
+            Line(txtStateAlarm, alarm ? $"{cfg.CpuTempLimit}° / {cfg.GpuTempLimit}°" : Loc.Get("OvOff"), alarm ? "TxtPrimary" : "TxtMuted");
+
+            bool update = _context.LastUpdateResult is { Status: UpdateCheckStatus.UpdateAvailable };
+            lblStateUpdate.Visibility = txtStateUpdate.Visibility = update ? Visibility.Visible : Visibility.Collapsed;
+            if (update) Line(txtStateUpdate, _context.LastUpdateResult!.Update?.Tag ?? "", "Accent");
         }
 
-        private void SonarWidget_MouseLeftButtonUp(object sender, MouseButtonEventArgs e) => ShowPage("status");
+        private async void CheckAfterburner()
+        {
+            if (_afterburnerChecked) return;
+            _afterburnerFound = await Task.Run(() => _context.AfterburnerPath != null);
+            _afterburnerChecked = true;
+            RenderSystemState();
+        }
+
+        private void SystemState_ToolTipOpening(object sender, System.Windows.Controls.ToolTipEventArgs e)
+        {
+            string preset = string.IsNullOrWhiteSpace(_activePresetText) ? "" : "\n" + _activePresetText;
+            btnSystemState.ToolTip = $"{_connectionText}{preset}\n{Loc.Get("SonarWidgetHint")}";
+        }
+
+        private void SystemState_Click(object sender, RoutedEventArgs e) => ShowPage("status");
 
         /// <summary>İlk açılışta tepsi çağırır: durum sayfasını göster.</summary>
         public void ShowStatusPage() => ShowPage("status");
@@ -285,25 +377,19 @@ namespace Warden
             _          => true
         };
 
-        /// <summary>Kapalı modüllerin menü düğmesini ve sayfasını soluklaştırır; açık sayfa kapalıysa kartı gösterir.</summary>
+        /// <summary>Kapalı modüllerin menüsünü ve sayfasını soluklaştırır; açık sayfa kapalıysa kartı gösterir.</summary>
         private void ApplyModuleState()
         {
-            var modulePages = new (Button Nav, FrameworkElement Page, string Module)[]
-            {
-                (btnNavDevice,    pageDeviceManager, "devices"),
-                (btnNavGpu,       pageGpuMonitor,    "gpu"),
-                (btnNavTelemetry, pageTelemetry,     "hardware"),
-                (btnNavBenchmark, pageBenchmark,     "benchmark"),
-                (btnNavNetwork,   pageNetwork,       "network"),
-            };
             pageProfiles.ApplySonarState();   // oyun ayarları Sonar kapalıyken de kullanılır
-            foreach (var (nav, page, module) in modulePages)
+            foreach (string key in HideablePages)
             {
+                if (ModuleOfPage(key) is not string module) continue;
                 bool on = IsModuleOn(module);
-                nav.Opacity = on ? 1 : 0.45;
-                page.IsEnabled = on;
-                page.Opacity = on ? 1 : 0.35;
+                PageOf(key).IsEnabled = on;
+                PageOf(key).Opacity = on ? 1 : 0.35;
             }
+            RenderNav();
+            RenderSystemState();
 
             string? current = ModuleOfPage(_currentPage);
             if (current != null && !IsModuleOn(current))
@@ -340,32 +426,10 @@ namespace Warden
         /// <summary>Sonar modülü kapalıyken bağlantı göstergesi; açılınca preset listesi yeniden yüklensin.</summary>
         private void ShowSonarModuleOff()
         {
-            txtConnectionStatus.Text = Loc.Get("SonarModuleOff");
-            SetSonarIndicator(Color.FromRgb(120, 120, 160));
+            _connectionText = Loc.Get("SonarModuleOff");
             _sonarConnected = false;
             _presetsLoaded = false;
-        }
-
-        // Menüden gizlenebilen sekmeler (Ayarlar hariç: gizlenirse geri dönülemez)
-        private (string Key, Button Nav, TextBlock Label)[] NavItems => new[]
-        {
-            ("overview",  btnNavOverview,  lblNavOverview),
-            ("profiles",  btnNavHome,      lblNavHome),
-            ("devices",   btnNavDevice,    lblNavDevice),
-            ("gpu",       btnNavGpu,       lblNavGpu),
-            ("telemetry", btnNavTelemetry, lblNavTelemetry),
-            ("history",   btnNavHistory,   lblNavHistory),
-            ("benchmark", btnNavBenchmark, lblNavBenchmark),
-            ("network",   btnNavNetwork,   lblNavNetwork),
-            ("notifications", btnNavNotify, lblNavNotify),
-            ("status",    btnNavStatus,    lblNavStatus),
-        };
-
-        private void ApplyNavVisibility()
-        {
-            foreach (var (key, nav, _) in NavItems)
-                ((FrameworkElement)nav.Parent).Visibility =
-                    _context.Config.HiddenNavPages.Contains(key) ? Visibility.Collapsed : Visibility.Visible;
+            RenderSystemState();
         }
 
         void IPageHost.SetNavHidden(string key, bool hidden)
@@ -374,58 +438,22 @@ namespace Warden
             list.RemoveAll(k => k == key);
             if (hidden) list.Add(key);
             _context.SaveConfig();
-            ApplyNavVisibility();
+            RenderNav();
         }
 
         /// <summary>Oyun taraması bildirimine tıklanınca tepsi çağırır.</summary>
         public void ShowProfilesPage() => ShowPage("profiles");
 
-        private void BtnNavTelemetry_Click(object sender, RoutedEventArgs e)
-            => ShowPage("telemetry");
-
-        private void BtnNavGpu_Click(object sender, RoutedEventArgs e)
-            => ShowPage("gpu");
-
-        private void BtnNavDevice_Click(object sender, RoutedEventArgs e)
-        {
-            ShowPage("devices");
-            pageDeviceManager.LoadAudioDevices();
-        }
-
         private void ShowPage(string page)
         {
             _currentPage = page;
 
-            var pages = new (string Key, PageBase Page, UIElement Indicator, Button Nav)[]
-            {
-                ("overview",  pageOverview,      rectOverviewActive,  btnNavOverview),
-                ("profiles",  pageProfiles,      rectHomeActive,      btnNavHome),
-                ("devices",   pageDeviceManager, rectDeviceActive,    btnNavDevice),
-                ("gpu",       pageGpuMonitor,    rectGpuActive,       btnNavGpu),
-                ("telemetry", pageTelemetry,     rectTelemetryActive, btnNavTelemetry),
-                ("history",   pageHistory,       rectHistoryActive,   btnNavHistory),
-                ("benchmark", pageBenchmark,     rectBenchmarkActive, btnNavBenchmark),
-                ("network",   pageNetwork,       rectNetworkActive,   btnNavNetwork),
-                ("notifications", pageNotify,    rectNotifyActive,    btnNavNotify),
-                ("status",    pageStatus,        rectStatusActive,    btnNavStatus),
-                ("settings",  pageSettings,      rectSettingsActive,  btnNavSettings),
-            };
-            foreach (var (key, pageElement, indicator, nav) in pages)
-            {
-                bool active = key == page;
-                pageElement.Visibility = active ? Visibility.Visible : Visibility.Collapsed;
-                indicator.Visibility = active ? Visibility.Visible : Visibility.Collapsed;
-                nav.Foreground = (Brush)FindResource(active ? "Accent" : "TxtSecond");
-                nav.Background = active ? (Brush)FindResource("NavActiveBg") : Brushes.Transparent;
-            }
+            var shown = PageOf(page);
+            foreach (var p in Pages) p.Visibility = p == shown ? Visibility.Visible : Visibility.Collapsed;
             ApplyModuleState();
-            ApplyNavVisibility();
-
-            foreach (var (key, pageElement, _, _) in pages)
-            {
-                if (key == page) pageElement.OnShown();
-                else pageElement.OnHidden();
-            }
+            foreach (var p in Pages.Where(p => p != shown)) p.OnHidden();
+            shown.OnShown();
+            if (page == "devices") pageDeviceManager.LoadAudioDevices();
 
             ApplyPageTelemetryDemand();
         }
@@ -462,14 +490,13 @@ namespace Warden
             }
             _isLoadingPresets = true;
 
-            txtConnectionStatus.Text = Loc.Get("Connecting");
-            SetSonarIndicator(Color.FromRgb(120, 120, 160));
+            _connectionText = Loc.Get("Connecting");
+            RenderSystemState();
 
             try
             {
                 string address = await _client.GetSonarAddressAsync();
-                txtConnectionStatus.Text = Loc.Format("SonarConnectedAt", address.Replace("http://", "").Replace("https://", ""));
-                SetSonarIndicator(Color.FromRgb(78, 201, 126));
+                _connectionText = Loc.Format("SonarConnectedAt", address.Replace("http://", "").Replace("https://", ""));
                 _sonarConnected = true;
 
                 _availablePresets = await _client.GetConfigsAsync();
@@ -481,14 +508,14 @@ namespace Warden
             }
             catch (Exception ex)
             {
-                txtConnectionStatus.Text = Loc.Get("ConnFailed");
-                SetSonarIndicator(Color.FromRgb(224, 85, 85));
+                _connectionText = Loc.Get("ConnFailed");
                 _sonarConnected = false;
-                txtActivePreset.Text = ex.Message;
+                _activePresetText = ex.Message;
             }
             finally
             {
                 _isLoadingPresets = false;
+                RenderSystemState();
             }
         }
 
@@ -549,14 +576,16 @@ namespace Warden
                 return;
             }
 
-            if (_currentPage == "overview") pageOverview.RenderOverviewChips();
             pageTelemetry.UpdateRecordingState();
             pageOverview.UpdateRecordingState();
         }
 
         /// <summary>Kontrol sonucunu ayarlar sayfasında gösterir. null = kontrol sürüyor. Her thread'den çağrılabilir.</summary>
         public void ShowUpdateStatus(UpdateCheckResult? result, bool fromLanguageChange = false)
-            => pageSettings.ShowUpdateStatus(result, fromLanguageChange);
+        {
+            pageSettings.ShowUpdateStatus(result, fromLanguageChange);
+            Dispatcher.BeginInvoke(new Action(RenderSystemState));
+        }
 
         /// <summary>İndirme/kurulum ilerlemesini gösterir; busy iken butonlar kilitlenir. Her thread'den çağrılabilir.</summary>
         public void ShowUpdateMessage(string message, bool busy) => pageSettings.ShowUpdateMessage(message, busy);
@@ -583,17 +612,7 @@ namespace Warden
             bool isGame = ruleName != "Desktop";
             _lastPresetName = presetName;
             if (_currentPage == "overview" && IsVisible) pageOverview.RenderOverviewGame();
-            string label = isGame
-                ? $"{ruleName}  →  {presetName}"
-                : $"{Loc.Get("Desktop")} ({presetName})";
-
-            txtActivePreset.Text       = label;
-            txtActivePreset.Foreground = isGame
-                ? new SolidColorBrush(Color.FromRgb(78, 201, 126))
-                : new SolidColorBrush(Color.FromRgb(120, 120, 160));
-            ledActive.Fill = isGame
-                ? new SolidColorBrush(Color.FromRgb(78, 201, 126))
-                : new SolidColorBrush(Color.FromRgb(120, 120, 160));
+            _activePresetText = isGame ? $"{ruleName}  →  {presetName}" : $"{Loc.Get("Desktop")} ({presetName})";
         }
 
         // ══════════════════════════════════════════════════════════════
@@ -601,31 +620,17 @@ namespace Warden
         // ══════════════════════════════════════════════════════════════
         private void ApplyLanguage()
         {
-            txtOnlineBadge.Text      = Loc.Get("Online");
             txtVersionBadge.Text     = "v" + UpdateService.CurrentVersion.ToString(3);
             btnMinimizeTitle.ToolTip = Loc.Get("ToolTipMinimize");
             btnMaximizeTitle.ToolTip = Loc.Get("ToolTipMaximize");
             btnCloseTitle.ToolTip    = Loc.Get("ToolTipClose");
-            btnNavOverview.ToolTip   = Loc.Get("NavOverview");
-            btnNavHome.ToolTip       = Loc.Get("NavHome");
-            lblNavOverview.Text      = Loc.Get("NavShortOverview");
-            lblNavHome.Text          = Loc.Get("NavShortSonar");
-            lblNavDevice.Text        = Loc.Get("NavShortAudio");
-            lblNavGpu.Text           = Loc.Get("NavShortGpu");
-            lblNavTelemetry.Text     = Loc.Get("NavShortSensors");
-            lblNavStatus.Text        = Loc.Get("NavShortStatus");
-            lblNavHistory.Text       = Loc.Get("NavShortHistory");
-            lblNavBenchmark.Text     = Loc.Get("NavShortBenchmark");
-            lblNavNetwork.Text       = Loc.Get("NavShortNetwork");
-            lblNavNotify.Text        = Loc.Get("NavShortNotify");
-            lblNavSettings.Text      = Loc.Get("NavShortSettings");
-            btnNavDevice.ToolTip     = Loc.Get("NavDeviceManager");
-            btnNavGpu.ToolTip        = Loc.Get("NavGpuMonitor");
-            btnNavTelemetry.ToolTip  = Loc.Get("NavTelemetry");
-            btnNavSettings.ToolTip   = Loc.Get("NavSettings");
-            btnNavStatus.ToolTip     = Loc.Get("NavStatus");
             txtModuleOffTitle.Text   = Loc.Get("ModuleOffTitle");
             lblModuleEnable.Text     = Loc.Get("ModuleEnable");
+
+            lblStateAlarm.Text       = Loc.Get("NotifyAlarmShort");
+            lblStateUpdate.Text      = Loc.Get("OvChipUpdate");
+            RenderNav();
+            RenderSystemState();
 
             foreach (var page in Pages) page.ApplyLanguage();
             UpdateRecordingState();

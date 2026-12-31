@@ -102,7 +102,7 @@ namespace Warden
                     TextTrimming = TextTrimming.CharacterEllipsis,
                     VerticalAlignment = VerticalAlignment.Center,
                     Margin = new Thickness(0, 0, 8, 0),
-                    FontSize = header ? 10.5 : 12,
+                    FontSize = 12,
                     FontWeight = header || i == 0 ? FontWeights.SemiBold : FontWeights.Normal,
                     Foreground = (Brush)FindResource(header ? "TxtMuted" : i == 0 ? "TxtPrimary" : "TxtSecond")
                 };

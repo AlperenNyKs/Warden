@@ -99,8 +99,8 @@ namespace Warden
         public bool FirstRunCompleted { get; set; } = false;
 
         // UI Settings (MainWindow.xaml varsayılanlarıyla aynı)
-        public double WindowWidth { get; set; } = 940;
-        public double WindowHeight { get; set; } = 640;
+        public double WindowWidth { get; set; } = 1120;
+        public double WindowHeight { get; set; } = 760;
 
         /// <summary>
         /// JSON'dan okunan değerleri güvenli hale getirir:

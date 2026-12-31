@@ -10,7 +10,7 @@
             </Grid.ColumnDefinitions>
             <StackPanel>
                 <TextBlock x:Name="lblNotifyHeader" Foreground="{StaticResource TxtPrimary}"
-                           FontSize="24" FontWeight="Bold" FontFamily="{StaticResource DisplayFont}"/>
+                           FontSize="26" FontWeight="Bold" FontFamily="{StaticResource DisplayFont}"/>
                 <TextBlock x:Name="lblNotifyDesc" Foreground="{StaticResource TxtSecond}" FontSize="12" Margin="0,4,0,0"/>
             </StackPanel>
             <Button x:Name="btnNotifySample" Grid.Column="1" Style="{StaticResource FlatButton}" Padding="16,9"

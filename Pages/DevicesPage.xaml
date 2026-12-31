@@ -12,7 +12,7 @@
         <StackPanel Margin="0,0,0,16">
             <TextBlock x:Name="lblDeviceManagerHeader" Text="Ses Cihazı Yöneticisi"
                        Foreground="{StaticResource TxtPrimary}"
-                       FontSize="24" FontWeight="Bold" FontFamily="{StaticResource DisplayFont}"/>
+                       FontSize="26" FontWeight="Bold" FontFamily="{StaticResource DisplayFont}"/>
             <TextBlock x:Name="lblDeviceManagerDesc"
                        Text="İşaretlenen ses cihazları arka planda otomatik olarak gizlenir / devre dışı bırakılır."
                        Foreground="{StaticResource TxtSecond}"
@@ -20,10 +20,10 @@
         </StackPanel>
 
         <Border Grid.Row="1" Background="{StaticResource BgCard}"
-                CornerRadius="10" Padding="16"
+                CornerRadius="8" Padding="16"
                 BorderBrush="{StaticResource Border}" BorderThickness="1">
             <ScrollViewer>
-                <ItemsControl x:Name="listAudioDevices">
+                <ItemsControl x:Name="listAudioDevices" Margin="0,0,12,0">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
                             <Border Background="{StaticResource BgInput}"

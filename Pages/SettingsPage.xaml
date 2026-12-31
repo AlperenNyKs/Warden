@@ -17,14 +17,14 @@
             <StackPanel>
                 <TextBlock x:Name="lblSettingsHeader" Text="Ayarlar"
                            Foreground="{StaticResource TxtPrimary}"
-                           FontSize="24" FontWeight="Bold" FontFamily="{StaticResource DisplayFont}"/>
+                           FontSize="26" FontWeight="Bold" FontFamily="{StaticResource DisplayFont}"/>
                 <TextBlock x:Name="lblSettingsDesc" Text=""
                            Foreground="{StaticResource TxtSecond}"
                            FontSize="12" Margin="0,4,0,0"/>
             </StackPanel>
             <!-- Ayarlar anında kaydedilir; ayrı bir "Kaydet" butonu yok -->
             <TextBlock x:Name="lblAutoSaveHint" Grid.Column="1" Text=""
-                       Foreground="{StaticResource TxtMuted}" FontSize="11" VerticalAlignment="Bottom"/>
+                       Foreground="{StaticResource TxtMuted}" FontSize="12" VerticalAlignment="Bottom"/>
         </Grid>
 
         <!-- Ayarlar iki sekmede: Özellikler (modüller + menü) ve Genel -->
@@ -42,11 +42,11 @@
             <Grid Margin="0,0,8,8">
             <StackPanel x:Name="pnlSettingsFeatures">
                 <TextBlock x:Name="lblModulesSection" Text="MODÜLLER"
-                           Foreground="{StaticResource TxtSecond}"
-                           FontSize="11" FontWeight="Bold" Margin="0,0,0,10"/>
+                           Foreground="{StaticResource TxtPrimary}"
+                           FontSize="15" FontWeight="SemiBold" Margin="0,0,0,10"/>
 
                 <Border Background="{StaticResource BgCard}" BorderBrush="{StaticResource Border}" BorderThickness="1"
-                        CornerRadius="10" Padding="18,16" Margin="0,0,0,12">
+                        CornerRadius="8" Padding="18,16" Margin="0,0,0,12">
                     <StackPanel>
                         <Grid>
                             <Grid.ColumnDefinitions>
@@ -67,7 +67,7 @@
                                 <TextBlock x:Name="lblModuleSonar" Text=""
                                            Foreground="{StaticResource TxtPrimary}" FontSize="14" FontWeight="SemiBold"/>
                                 <TextBlock x:Name="lblModuleSonarDesc" Text=""
-                                           Foreground="{StaticResource TxtSecond}" FontSize="11.5" TextWrapping="Wrap"
+                                           Foreground="{StaticResource TxtSecond}" FontSize="12" TextWrapping="Wrap"
                                            LineHeight="17" Margin="0,4,16,0"/>
                             </StackPanel>
                             <CheckBox x:Name="chkModuleSonar" Grid.Column="2" VerticalAlignment="Top" Margin="0,6,0,0"
@@ -86,7 +86,7 @@
                                         <TextBlock x:Name="lblScanInterval" Text=""
                                                    Foreground="{StaticResource TxtPrimary}" FontWeight="SemiBold" TextWrapping="Wrap"/>
                                             <TextBlock x:Name="lblScanIntervalDesc" Text=""
-                                                       Foreground="{StaticResource TxtSecond}" FontSize="11" TextWrapping="Wrap" Margin="0,2,16,0"/>
+                                                       Foreground="{StaticResource TxtSecond}" FontSize="12" TextWrapping="Wrap" Margin="0,2,16,0"/>
                                     </StackPanel>
                                     <ComboBox x:Name="cbInterval" Grid.Column="1" Width="160"
                                               DisplayMemberPath="Text" SelectedValuePath="Value"
@@ -103,7 +103,7 @@
                                         <TextBlock x:Name="lblAutoScan" Text=""
                                                    Foreground="{StaticResource TxtPrimary}" FontWeight="SemiBold" TextWrapping="Wrap"/>
                                             <TextBlock x:Name="lblAutoScanDesc" Text=""
-                                                       Foreground="{StaticResource TxtSecond}" FontSize="11" TextWrapping="Wrap" Margin="0,2,16,0"/>
+                                                       Foreground="{StaticResource TxtSecond}" FontSize="12" TextWrapping="Wrap" Margin="0,2,16,0"/>
                                     </StackPanel>
                                     <CheckBox x:Name="chkAutoScan" Grid.Column="1" VerticalAlignment="Center"
                                               Checked="Setting_Changed" Unchecked="Setting_Changed"/>
@@ -119,7 +119,7 @@
                                         <TextBlock x:Name="lblAutoAssign" Text=""
                                                    Foreground="{StaticResource TxtPrimary}" FontWeight="SemiBold" TextWrapping="Wrap"/>
                                             <TextBlock x:Name="lblAutoAssignDesc" Text=""
-                                                       Foreground="{StaticResource TxtSecond}" FontSize="11" TextWrapping="Wrap" Margin="0,2,16,0"/>
+                                                       Foreground="{StaticResource TxtSecond}" FontSize="12" TextWrapping="Wrap" Margin="0,2,16,0"/>
                                     </StackPanel>
                                     <CheckBox x:Name="chkAutoAssign" Grid.Column="1" VerticalAlignment="Center"
                                               Checked="Setting_Changed" Unchecked="Setting_Changed"/>
@@ -130,7 +130,7 @@
                 </Border>
 
                 <Border Background="{StaticResource BgCard}" BorderBrush="{StaticResource Border}" BorderThickness="1"
-                        CornerRadius="10" Padding="18,16" Margin="0,0,0,12">
+                        CornerRadius="8" Padding="18,16" Margin="0,0,0,12">
                     <StackPanel>
                         <Grid>
                             <Grid.ColumnDefinitions>
@@ -151,7 +151,7 @@
                                 <TextBlock x:Name="lblModuleHardware" Text=""
                                            Foreground="{StaticResource TxtPrimary}" FontSize="14" FontWeight="SemiBold"/>
                                 <TextBlock x:Name="lblModuleHardwareDesc" Text=""
-                                           Foreground="{StaticResource TxtSecond}" FontSize="11.5" TextWrapping="Wrap"
+                                           Foreground="{StaticResource TxtSecond}" FontSize="12" TextWrapping="Wrap"
                                            LineHeight="17" Margin="0,4,16,0"/>
                             </StackPanel>
                             <CheckBox x:Name="chkModuleHardware" Grid.Column="2" VerticalAlignment="Top" Margin="0,6,0,0"
@@ -161,7 +161,7 @@
                 </Border>
 
                 <Border Background="{StaticResource BgCard}" BorderBrush="{StaticResource Border}" BorderThickness="1"
-                        CornerRadius="10" Padding="18,16" Margin="0,0,0,12">
+                        CornerRadius="8" Padding="18,16" Margin="0,0,0,12">
                     <StackPanel>
                         <Grid>
                             <Grid.ColumnDefinitions>
@@ -182,7 +182,7 @@
                                 <TextBlock x:Name="lblModuleGpuProfile" Text=""
                                            Foreground="{StaticResource TxtPrimary}" FontSize="14" FontWeight="SemiBold"/>
                                 <TextBlock x:Name="lblModuleGpuProfileDesc" Text=""
-                                           Foreground="{StaticResource TxtSecond}" FontSize="11.5" TextWrapping="Wrap"
+                                           Foreground="{StaticResource TxtSecond}" FontSize="12" TextWrapping="Wrap"
                                            LineHeight="17" Margin="0,4,16,0"/>
                             </StackPanel>
                             <CheckBox x:Name="chkModuleGpuProfile" Grid.Column="2" VerticalAlignment="Top" Margin="0,6,0,0"
@@ -199,7 +199,7 @@
                                     </Grid.ColumnDefinitions>
                                     <StackPanel VerticalAlignment="Center">
                                         <TextBlock x:Name="lblGpuSettingsHint" Text=""
-                                                   Foreground="{StaticResource TxtSecond}" FontSize="11.5" TextWrapping="Wrap"/>
+                                                   Foreground="{StaticResource TxtSecond}" FontSize="12" TextWrapping="Wrap"/>
                                     </StackPanel>
                                     <Button x:Name="btnGoGpu" Style="{StaticResource FlatButton}" Grid.Column="1"
                                             Padding="12,6" VerticalAlignment="Center" Click="BtnGoGpu_Click">
@@ -212,7 +212,7 @@
                 </Border>
 
                 <Border Background="{StaticResource BgCard}" BorderBrush="{StaticResource Border}" BorderThickness="1"
-                        CornerRadius="10" Padding="18,16" Margin="0,0,0,12">
+                        CornerRadius="8" Padding="18,16" Margin="0,0,0,12">
                     <StackPanel>
                         <Grid>
                             <Grid.ColumnDefinitions>
@@ -233,7 +233,7 @@
                                 <TextBlock x:Name="lblModuleAudioDevices" Text=""
                                            Foreground="{StaticResource TxtPrimary}" FontSize="14" FontWeight="SemiBold"/>
                                 <TextBlock x:Name="lblModuleAudioDevicesDesc" Text=""
-                                           Foreground="{StaticResource TxtSecond}" FontSize="11.5" TextWrapping="Wrap"
+                                           Foreground="{StaticResource TxtSecond}" FontSize="12" TextWrapping="Wrap"
                                            LineHeight="17" Margin="0,4,16,0"/>
                             </StackPanel>
                             <CheckBox x:Name="chkModuleAudioDevices" Grid.Column="2" VerticalAlignment="Top" Margin="0,6,0,0"
@@ -250,7 +250,7 @@
                                     </Grid.ColumnDefinitions>
                                     <StackPanel VerticalAlignment="Center">
                                         <TextBlock x:Name="lblDeviceSettingsHint" Text=""
-                                                   Foreground="{StaticResource TxtSecond}" FontSize="11.5" TextWrapping="Wrap"/>
+                                                   Foreground="{StaticResource TxtSecond}" FontSize="12" TextWrapping="Wrap"/>
                                     </StackPanel>
                                     <Button x:Name="btnGoDevices" Style="{StaticResource FlatButton}" Grid.Column="1"
                                             Padding="12,6" VerticalAlignment="Center" Click="BtnGoDevices_Click">
@@ -263,7 +263,7 @@
                 </Border>
 
                 <Border Background="{StaticResource BgCard}" BorderBrush="{StaticResource Border}" BorderThickness="1"
-                        CornerRadius="10" Padding="18,16" Margin="0,0,0,12">
+                        CornerRadius="8" Padding="18,16" Margin="0,0,0,12">
                     <StackPanel>
                         <Grid>
                             <Grid.ColumnDefinitions>
@@ -284,7 +284,7 @@
                                 <TextBlock x:Name="lblModuleBenchmark" Text=""
                                            Foreground="{StaticResource TxtPrimary}" FontSize="14" FontWeight="SemiBold"/>
                                 <TextBlock x:Name="lblModuleBenchmarkDesc" Text=""
-                                           Foreground="{StaticResource TxtSecond}" FontSize="11.5" TextWrapping="Wrap"
+                                           Foreground="{StaticResource TxtSecond}" FontSize="12" TextWrapping="Wrap"
                                            LineHeight="17" Margin="0,4,16,0"/>
                             </StackPanel>
                             <CheckBox x:Name="chkModuleBenchmark" Grid.Column="2" VerticalAlignment="Top" Margin="0,6,0,0"
@@ -301,7 +301,7 @@
                                 <StackPanel VerticalAlignment="Center">
                                     <TextBlock x:Name="lblBenchmarkHotkey" Text="" Foreground="{StaticResource TxtPrimary}" FontWeight="SemiBold"/>
                                     <TextBlock x:Name="lblBenchmarkHotkeyDesc" Text="" Foreground="{StaticResource TxtSecond}"
-                                               FontSize="11" TextWrapping="Wrap" Margin="0,2,16,0"/>
+                                               FontSize="12" TextWrapping="Wrap" Margin="0,2,16,0"/>
                                 </StackPanel>
                                 <ComboBox x:Name="cbBenchmarkHotkey" Grid.Column="1" Width="160"
                                           SelectionChanged="Setting_Changed"/>
@@ -315,7 +315,7 @@
                                     <StackPanel VerticalAlignment="Center">
                                         <TextBlock x:Name="lblBenchmarkWarmup" Text="" Foreground="{StaticResource TxtPrimary}" FontWeight="SemiBold"/>
                                         <TextBlock x:Name="lblBenchmarkWarmupDesc" Text="" Foreground="{StaticResource TxtSecond}"
-                                                   FontSize="11" TextWrapping="Wrap" Margin="0,2,16,0"/>
+                                                   FontSize="12" TextWrapping="Wrap" Margin="0,2,16,0"/>
                                     </StackPanel>
                                     <ComboBox x:Name="cbBenchmarkWarmup" Grid.Column="1" Width="160"
                                               SelectionChanged="Setting_Changed"/>
@@ -326,7 +326,7 @@
                 </Border>
 
                 <Border Background="{StaticResource BgCard}" BorderBrush="{StaticResource Border}" BorderThickness="1"
-                        CornerRadius="10" Padding="18,16" Margin="0,0,0,12">
+                        CornerRadius="8" Padding="18,16" Margin="0,0,0,12">
                     <StackPanel>
                         <Grid>
                             <Grid.ColumnDefinitions>
@@ -347,7 +347,7 @@
                                 <TextBlock x:Name="lblModuleNetwork" Text=""
                                            Foreground="{StaticResource TxtPrimary}" FontSize="14" FontWeight="SemiBold"/>
                                 <TextBlock x:Name="lblModuleNetworkDesc" Text=""
-                                           Foreground="{StaticResource TxtSecond}" FontSize="11.5" TextWrapping="Wrap"
+                                           Foreground="{StaticResource TxtSecond}" FontSize="12" TextWrapping="Wrap"
                                            LineHeight="17" Margin="0,4,16,0"/>
                             </StackPanel>
                             <CheckBox x:Name="chkModuleNetwork" Grid.Column="2" VerticalAlignment="Top" Margin="0,6,0,0"
@@ -357,7 +357,7 @@
                 </Border>
 
                 <Border Background="{StaticResource BgCard}" BorderBrush="{StaticResource Border}" BorderThickness="1"
-                        CornerRadius="10" Padding="18,16" Margin="0,0,0,12">
+                        CornerRadius="8" Padding="18,16" Margin="0,0,0,12">
                     <StackPanel>
                         <Grid>
                             <Grid.ColumnDefinitions>
@@ -378,7 +378,7 @@
                                 <TextBlock x:Name="lblModuleDeviceBattery" Text=""
                                            Foreground="{StaticResource TxtPrimary}" FontSize="14" FontWeight="SemiBold"/>
                                 <TextBlock x:Name="lblModuleDeviceBatteryDesc" Text=""
-                                           Foreground="{StaticResource TxtSecond}" FontSize="11.5" TextWrapping="Wrap"
+                                           Foreground="{StaticResource TxtSecond}" FontSize="12" TextWrapping="Wrap"
                                            LineHeight="17" Margin="0,4,16,0"/>
                             </StackPanel>
                             <CheckBox x:Name="chkModuleDeviceBattery" Grid.Column="2" VerticalAlignment="Top" Margin="0,6,0,0"
@@ -413,7 +413,7 @@
                                 <StackPanel>
                                     <TextBlock x:Name="lblBatteryThresholds" Text="" Foreground="{StaticResource TxtPrimary}" FontWeight="SemiBold"/>
                                     <TextBlock x:Name="lblBatteryThresholdsDesc" Text="" Foreground="{StaticResource TxtSecond}"
-                                               FontSize="11" TextWrapping="Wrap" Margin="0,2,16,10"/>
+                                               FontSize="12" TextWrapping="Wrap" Margin="0,2,16,10"/>
                                     <Grid>
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="Auto"/>
@@ -438,7 +438,7 @@
                                 <StackPanel>
                                     <TextBlock x:Name="lblBatteryColors" Text="" Foreground="{StaticResource TxtPrimary}" FontWeight="SemiBold"/>
                                     <TextBlock x:Name="lblBatteryColorsDesc" Text="" Foreground="{StaticResource TxtSecond}"
-                                               FontSize="11" TextWrapping="Wrap" Margin="0,2,16,10"/>
+                                               FontSize="12" TextWrapping="Wrap" Margin="0,2,16,10"/>
                                     <!-- Tag = AppConfig'teki renk özelliği; tıklayınca renk seçici açılır -->
                                     <WrapPanel>
                                         <Button x:Name="btnBatteryColorNormal" Tag="Normal" Style="{StaticResource FlatButton}"
@@ -481,25 +481,25 @@
                 </Border>
 
                 <TextBlock x:Name="lblNavMenuSection" Text="MENÜ"
-                           Foreground="{StaticResource TxtSecond}"
-                           FontSize="11" FontWeight="Bold" Margin="0,14,0,4"/>
+                           Foreground="{StaticResource TxtPrimary}"
+                           FontSize="15" FontWeight="SemiBold" Margin="0,14,0,4"/>
                 <TextBlock x:Name="lblNavMenuDesc" Text=""
-                           Foreground="{StaticResource TxtMuted}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,10"/>
+                           Foreground="{StaticResource TxtMuted}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,10"/>
 
                 <!-- Satırlar koddan doldurulur: her menü sekmesi için bir aç/kapa -->
                 <Border Background="{StaticResource BgCard}" BorderBrush="{StaticResource Border}" BorderThickness="1"
-                        CornerRadius="10" Padding="18,16" Margin="0,0,0,12">
+                        CornerRadius="8" Padding="18,16" Margin="0,0,0,12">
                     <StackPanel x:Name="pnlNavToggles"/>
                 </Border>
             </StackPanel>
 
             <StackPanel x:Name="pnlSettingsGeneral" Visibility="Collapsed">
                 <TextBlock x:Name="lblGeneralSection" Text="GENEL"
-                           Foreground="{StaticResource TxtSecond}"
-                           FontSize="11" FontWeight="Bold" Margin="0,0,0,10"/>
+                           Foreground="{StaticResource TxtPrimary}"
+                           FontSize="15" FontWeight="SemiBold" Margin="0,0,0,10"/>
 
                 <Border Background="{StaticResource BgCard}" BorderBrush="{StaticResource Border}" BorderThickness="1"
-                        CornerRadius="10" Padding="18,16" Margin="0,0,0,12">
+                        CornerRadius="8" Padding="18,16" Margin="0,0,0,12">
                     <StackPanel>
                         <Border BorderBrush="{StaticResource Border}" BorderThickness="0" Padding="0" Margin="0">
                             <Grid>
@@ -511,7 +511,7 @@
                                     <TextBlock x:Name="lblStartWithWin" Text=""
                                                Foreground="{StaticResource TxtPrimary}" FontWeight="SemiBold" TextWrapping="Wrap"/>
                                         <TextBlock x:Name="lblStartWithWinDesc" Text=""
-                                                   Foreground="{StaticResource TxtSecond}" FontSize="11" TextWrapping="Wrap" Margin="0,2,16,0"/>
+                                                   Foreground="{StaticResource TxtSecond}" FontSize="12" TextWrapping="Wrap" Margin="0,2,16,0"/>
                                 </StackPanel>
                                 <CheckBox x:Name="chkStartup" Grid.Column="1" VerticalAlignment="Center"
                                           Checked="Setting_Changed" Unchecked="Setting_Changed"/>
@@ -538,11 +538,11 @@
                 </Border>
 
                 <TextBlock x:Name="lblUpdatesSection" Text="GÜNCELLEMELER"
-                           Foreground="{StaticResource TxtSecond}"
-                           FontSize="11" FontWeight="Bold" Margin="0,14,0,10"/>
+                           Foreground="{StaticResource TxtPrimary}"
+                           FontSize="15" FontWeight="SemiBold" Margin="0,14,0,10"/>
 
                 <Border Background="{StaticResource BgCard}" BorderBrush="{StaticResource Border}" BorderThickness="1"
-                        CornerRadius="10" Padding="18,16" Margin="0,0,0,12">
+                        CornerRadius="8" Padding="18,16" Margin="0,0,0,12">
                     <StackPanel>
                         <Border BorderBrush="{StaticResource Border}" BorderThickness="0" Padding="0" Margin="0">
                             <Grid>
@@ -554,7 +554,7 @@
                                     <TextBlock x:Name="lblUpdateAutoCheck" Text=""
                                                Foreground="{StaticResource TxtPrimary}" FontWeight="SemiBold" TextWrapping="Wrap"/>
                                         <TextBlock x:Name="lblUpdateAutoCheckDesc" Text=""
-                                                   Foreground="{StaticResource TxtSecond}" FontSize="11" TextWrapping="Wrap" Margin="0,2,16,0"/>
+                                                   Foreground="{StaticResource TxtSecond}" FontSize="12" TextWrapping="Wrap" Margin="0,2,16,0"/>
                                 </StackPanel>
                                 <CheckBox x:Name="chkAutoUpdate" Grid.Column="1" VerticalAlignment="Center"
                                           Checked="Setting_Changed" Unchecked="Setting_Changed"/>
@@ -570,7 +570,7 @@
                                     <TextBlock x:Name="txtCurrentVersion" Text=""
                                                Foreground="{StaticResource TxtPrimary}" FontWeight="SemiBold"/>
                                     <TextBlock x:Name="txtUpdateStatus" Text=""
-                                               Foreground="{StaticResource TxtSecond}" FontSize="11"
+                                               Foreground="{StaticResource TxtSecond}" FontSize="12"
                                                TextWrapping="Wrap" Margin="0,2,12,0"/>
                                 </StackPanel>
                                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">

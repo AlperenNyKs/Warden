@@ -138,7 +138,7 @@ namespace Warden
 
         // Kategorik palet (koyu mod, kart zemini #13131A üzerinde doğrulandı)
         private static readonly string[] SeriesColors = { "#3987e5", "#d95926", "#199e70", "#c98500" };
-        private const string BetterColor = "#7EE787";
+        private const string BetterColor = "#5FD6A0";
 
         private string MetricName(string key)
             => key == "FpsPerWatt" ? Loc.Format("CmpFpsPerWatt", BasisName(_context.Config.BenchmarkEfficiency)) : Loc.Get("Cmp" + key);
@@ -241,7 +241,7 @@ namespace Warden
             foreach (var note in notes)
                 spBenchmarkWarnings.Children.Add(new TextBlock
                 {
-                    Text = "• " + note, Foreground = (Brush)FindResource("TxtMuted"), FontSize = 11, TextWrapping = TextWrapping.Wrap,
+                    Text = "• " + note, Foreground = (Brush)FindResource("TxtMuted"), FontSize = 12, TextWrapping = TextWrapping.Wrap,
                     Margin = new Thickness(0, 2, 0, 0)
                 });
         }
@@ -286,7 +286,7 @@ namespace Warden
                 Add(line, r, 0);
                 Add(new TextBlock
                 {
-                    Text = MetricName(m.Key), Foreground = (Brush)FindResource("TxtSecond"), FontSize = 11.5,
+                    Text = MetricName(m.Key), Foreground = (Brush)FindResource("TxtSecond"), FontSize = 12.5,
                     VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 6, 8, 6), TextWrapping = TextWrapping.Wrap
                 }, r, 0);
 
@@ -300,7 +300,7 @@ namespace Warden
                         var c = BenchmarkCompare.Compare(m, _compareBaseline!, group, basis);
                         cell.Children.Add(new TextBlock
                         {
-                            Text = "  " + DiffText(m, c), FontSize = 11, VerticalAlignment = VerticalAlignment.Center,
+                            Text = "  " + DiffText(m, c), FontSize = 12, VerticalAlignment = VerticalAlignment.Center,
                             Foreground = DiffBrush(c),
                             ToolTip = c.Verdict == DiffVerdict.NotSignificant ? Loc.Get("BenchmarkNotSignificantTip") : null
                         });
@@ -325,16 +325,16 @@ namespace Warden
             head.Children.Add(title);
 
             var sub = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 2, 0, 0) };
-            sub.Children.Add(new TextBlock { Text = Loc.Format("BenchmarkRunsCount", group.Runs.Count) + " · ", Foreground = (Brush)FindResource("TxtMuted"), FontSize = 10.5 });
+            sub.Children.Add(new TextBlock { Text = Loc.Format("BenchmarkRunsCount", group.Runs.Count) + " · ", Foreground = (Brush)FindResource("TxtMuted"), FontSize = 12.5 });
             if (isBaseline)
             {
-                sub.Children.Add(new TextBlock { Text = Loc.Get("BenchmarkBaseline"), Foreground = (Brush)FindResource("Accent"), FontSize = 10.5, FontWeight = FontWeights.SemiBold });
+                sub.Children.Add(new TextBlock { Text = Loc.Get("BenchmarkBaseline"), Foreground = (Brush)FindResource("Accent"), FontSize = 12.5, FontWeight = FontWeights.SemiBold });
             }
             else
             {
                 var make = new TextBlock
                 {
-                    Text = Loc.Get("BenchmarkMakeBaseline"), Foreground = (Brush)FindResource("TxtSecond"), FontSize = 10.5,
+                    Text = Loc.Get("BenchmarkMakeBaseline"), Foreground = (Brush)FindResource("TxtSecond"), FontSize = 12.5,
                     TextDecorations = TextDecorations.Underline, Cursor = Cursors.Hand
                 };
                 make.MouseLeftButtonUp += (s, e) => { _compareBaselineLabel = group.Label; RenderBenchmarkCompare(); e.Handled = true; };
@@ -391,7 +391,7 @@ namespace Warden
             {
                 var item = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 16, 0) };
                 item.Children.Add(Swatch(GroupColor(g)));
-                item.Children.Add(new TextBlock { Text = g.Label, Foreground = (Brush)FindResource("TxtSecond"), FontSize = 11.5 });
+                item.Children.Add(new TextBlock { Text = g.Label, Foreground = (Brush)FindResource("TxtSecond"), FontSize = 12.5 });
                 spBenchmarkLegend.Children.Add(item);
             }
 
@@ -474,7 +474,7 @@ namespace Warden
                 run.Game, run.StartUtc.ToLocalTime().ToString("g"), Loc.Duration(TimeSpan.FromSeconds(run.DurationSeconds)),
                 hasLaps ? Loc.Format("BenchmarkLapCount", run.Segments!.Count) : ""
             }.Where(x => !string.IsNullOrEmpty(x)));
-            header.Children.Add(new TextBlock { Text = "  " + meta, Foreground = secondary, FontSize = 11.5, VerticalAlignment = VerticalAlignment.Center });
+            header.Children.Add(new TextBlock { Text = "  " + meta, Foreground = secondary, FontSize = 12.5, VerticalAlignment = VerticalAlignment.Center });
             panel.Children.Add(header);
 
             if (!hasLaps)
@@ -502,7 +502,7 @@ namespace Warden
                     lapHeader.Children.Add(new TextBlock
                     {
                         Text = $"  {FormatClock(seg.Start)}–{FormatClock(seg.End)} · {Loc.Duration(TimeSpan.FromSeconds(seg.Duration))}",
-                        Foreground = secondary, FontSize = 11.5, VerticalAlignment = VerticalAlignment.Center
+                        Foreground = secondary, FontSize = 12.5, VerticalAlignment = VerticalAlignment.Center
                     });
                     lapPanel.Children.Add(lapHeader);
                     AddSummaryLines(lapPanel, BenchmarkStats.Compute(lap, warmup), basis);

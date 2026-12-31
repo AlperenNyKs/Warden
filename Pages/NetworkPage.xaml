@@ -11,7 +11,7 @@
         <StackPanel Margin="0,0,0,16">
             <TextBlock x:Name="lblNetHeader" Text="Ağ"
                        Foreground="{StaticResource TxtPrimary}"
-                       FontSize="24" FontWeight="Bold" FontFamily="{StaticResource DisplayFont}"/>
+                       FontSize="26" FontWeight="Bold" FontFamily="{StaticResource DisplayFont}"/>
             <TextBlock x:Name="lblNetDesc" Text=""
                        Foreground="{StaticResource TxtSecond}" TextWrapping="Wrap"
                        FontSize="12" Margin="0,4,0,0"/>
@@ -24,46 +24,46 @@
 
                 <UniformGrid Columns="4" Margin="0,0,0,12">
                     <Border Background="{StaticResource BgCard}" BorderBrush="{StaticResource Border}"
-                            BorderThickness="1" CornerRadius="10" Padding="14,12" Margin="0,0,8,0">
+                            BorderThickness="1" CornerRadius="8" Padding="14,12" Margin="0,0,8,0">
                         <StackPanel>
-                            <TextBlock x:Name="lblNetDown" Text="" Foreground="{StaticResource TxtSecond}" FontSize="11"
+                            <TextBlock x:Name="lblNetDown" Text="" Foreground="{StaticResource TxtSecond}" FontSize="12"
                                        TextTrimming="CharacterEllipsis"/>
-                            <TextBlock x:Name="txtNetDown" Text="–" Foreground="#38BDF8" FontSize="22" FontWeight="Bold"
+                            <TextBlock x:Name="txtNetDown" Text="–" Foreground="{StaticResource GpuBlue}" FontSize="22" FontWeight="Bold"
                                        FontFamily="{StaticResource DisplayFont}" Margin="0,4,0,0"/>
-                            <TextBlock x:Name="txtNetDownSub" Text="" Foreground="{StaticResource TxtMuted}" FontSize="11"
+                            <TextBlock x:Name="txtNetDownSub" Text="" Foreground="{StaticResource TxtMuted}" FontSize="12"
                                        TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
                         </StackPanel>
                     </Border>
                     <Border Background="{StaticResource BgCard}" BorderBrush="{StaticResource Border}"
-                            BorderThickness="1" CornerRadius="10" Padding="14,12" Margin="0,0,8,0">
+                            BorderThickness="1" CornerRadius="8" Padding="14,12" Margin="0,0,8,0">
                         <StackPanel>
-                            <TextBlock x:Name="lblNetUp" Text="" Foreground="{StaticResource TxtSecond}" FontSize="11"
+                            <TextBlock x:Name="lblNetUp" Text="" Foreground="{StaticResource TxtSecond}" FontSize="12"
                                        TextTrimming="CharacterEllipsis"/>
                             <TextBlock x:Name="txtNetUp" Text="–" Foreground="{StaticResource Accent}" FontSize="22" FontWeight="Bold"
                                        FontFamily="{StaticResource DisplayFont}" Margin="0,4,0,0"/>
-                            <TextBlock x:Name="txtNetUpSub" Text="" Foreground="{StaticResource TxtMuted}" FontSize="11"
+                            <TextBlock x:Name="txtNetUpSub" Text="" Foreground="{StaticResource TxtMuted}" FontSize="12"
                                        TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
                         </StackPanel>
                     </Border>
                     <Border Background="{StaticResource BgCard}" BorderBrush="{StaticResource Border}"
-                            BorderThickness="1" CornerRadius="10" Padding="14,12" Margin="0,0,8,0">
+                            BorderThickness="1" CornerRadius="8" Padding="14,12" Margin="0,0,8,0">
                         <StackPanel>
-                            <TextBlock x:Name="lblNetPing" Text="" Foreground="{StaticResource TxtSecond}" FontSize="11"
+                            <TextBlock x:Name="lblNetPing" Text="" Foreground="{StaticResource TxtSecond}" FontSize="12"
                                        TextTrimming="CharacterEllipsis"/>
                             <TextBlock x:Name="txtNetPing" Text="–" Foreground="{StaticResource TxtPrimary}" FontSize="22" FontWeight="Bold"
                                        FontFamily="{StaticResource DisplayFont}" Margin="0,4,0,0"/>
-                            <TextBlock x:Name="txtNetPingSub" Text="" Foreground="{StaticResource TxtMuted}" FontSize="11"
+                            <TextBlock x:Name="txtNetPingSub" Text="" Foreground="{StaticResource TxtMuted}" FontSize="12"
                                        TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
                         </StackPanel>
                     </Border>
                     <Border Background="{StaticResource BgCard}" BorderBrush="{StaticResource Border}"
-                            BorderThickness="1" CornerRadius="10" Padding="14,12" Margin="0">
+                            BorderThickness="1" CornerRadius="8" Padding="14,12" Margin="0">
                         <StackPanel>
-                            <TextBlock x:Name="lblNetGateway" Text="" Foreground="{StaticResource TxtSecond}" FontSize="11"
+                            <TextBlock x:Name="lblNetGateway" Text="" Foreground="{StaticResource TxtSecond}" FontSize="12"
                                        TextTrimming="CharacterEllipsis"/>
                             <TextBlock x:Name="txtNetGateway" Text="–" Foreground="{StaticResource TxtPrimary}" FontSize="22" FontWeight="Bold"
                                        FontFamily="{StaticResource DisplayFont}" Margin="0,4,0,0"/>
-                            <TextBlock x:Name="txtNetGatewaySub" Text="" Foreground="{StaticResource TxtMuted}" FontSize="11"
+                            <TextBlock x:Name="txtNetGatewaySub" Text="" Foreground="{StaticResource TxtMuted}" FontSize="12"
                                        TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
                         </StackPanel>
                     </Border>
@@ -71,29 +71,29 @@
 
                 <!-- Son 5 dakika: hız (üst) ve internet pingi (alt) -->
                 <Border Background="{StaticResource BgCard}" BorderBrush="{StaticResource Border}"
-                        BorderThickness="1" CornerRadius="10" Padding="18,14" Margin="0,0,0,12">
+                        BorderThickness="1" CornerRadius="8" Padding="18,14" Margin="0,0,0,12">
                     <StackPanel x:Name="pnlNetCharts" Background="Transparent"
                                 MouseMove="PnlNetCharts_MouseMove" MouseLeave="PnlNetCharts_MouseLeave">
-                        <TextBlock x:Name="lblNetSpeedChart" Text="" Foreground="{StaticResource TxtSecond}" FontSize="11"/>
+                        <TextBlock x:Name="lblNetSpeedChart" Text="" Foreground="{StaticResource TxtSecond}" FontSize="12"/>
                         <Canvas x:Name="cvsNetSpeed" Height="110" Margin="0,6,0,10" ClipToBounds="True"/>
-                        <TextBlock x:Name="lblNetPingChart" Text="" Foreground="{StaticResource TxtSecond}" FontSize="11"/>
+                        <TextBlock x:Name="lblNetPingChart" Text="" Foreground="{StaticResource TxtSecond}" FontSize="12"/>
                         <Canvas x:Name="cvsNetPing" Height="60" Margin="0,6,0,8" ClipToBounds="True"/>
-                        <TextBlock x:Name="txtNetHover" Text="" Foreground="{StaticResource TxtSecond}" FontSize="11"
+                        <TextBlock x:Name="txtNetHover" Text="" Foreground="{StaticResource TxtSecond}" FontSize="12"
                                    TextTrimming="CharacterEllipsis"/>
                     </StackPanel>
                 </Border>
 
-                <TextBlock x:Name="lblNetAppsSection" Text="" Foreground="{StaticResource TxtSecond}"
-                           FontSize="11" FontWeight="Bold" Margin="0,8,0,10"/>
+                <TextBlock x:Name="lblNetAppsSection" Text="" Foreground="{StaticResource TxtPrimary}"
+                           FontSize="15" FontWeight="SemiBold" Margin="0,8,0,10"/>
                 <Border Background="{StaticResource BgCard}" BorderBrush="{StaticResource Border}"
-                        BorderThickness="1" CornerRadius="10" Padding="18,10" Margin="0,0,0,12">
+                        BorderThickness="1" CornerRadius="8" Padding="18,10" Margin="0,0,0,12">
                     <StackPanel x:Name="spNetApps"/>
                 </Border>
 
-                <TextBlock x:Name="lblNetIncidentsSection" Text="" Foreground="{StaticResource TxtSecond}"
-                           FontSize="11" FontWeight="Bold" Margin="0,8,0,10"/>
+                <TextBlock x:Name="lblNetIncidentsSection" Text="" Foreground="{StaticResource TxtPrimary}"
+                           FontSize="15" FontWeight="SemiBold" Margin="0,8,0,10"/>
                 <Border Background="{StaticResource BgCard}" BorderBrush="{StaticResource Border}"
-                        BorderThickness="1" CornerRadius="10" Padding="18,12">
+                        BorderThickness="1" CornerRadius="8" Padding="18,12">
                     <StackPanel x:Name="spNetIncidents"/>
                 </Border>
             </StackPanel>

@@ -39,8 +39,10 @@ dotnet run -c Release
 1. **Arayüzü Açma:**
    - Ekranın sağ altındaki bildirim alanında (saatin yanında) **Warden kalkan ikonuna** tıklayın.
 
-2. **Panel:**
-   - Uygulama bu sayfayla açılır. Aktif oyun ve oturum süresi, CPU/GPU sıcaklık göstergeleri, son 60 saniyelik sıcaklık grafiği, bellek / GPU hot spot / fan / CPU gücü ve bağlantı durumları tek ekranda. Buradan kayıt başlatabilir veya oyunları tarayabilirsin.
+2. **Panel ve menü:**
+   - Üstte açık olan oyun, oturum süresi ve uygulanan profiller; altında CPU / GPU göstergeleri (kırmızı çizgi sıcaklık sınırıdır), son 60 saniyenin sıcaklıkları ve kısa değerler. Buradan oyun taraması ve CSV kaydı başlatılabilir.
+   - İlgili sayfalar sol menüde birlikte durur ve üstte sekme olarak açılır: **Oyunlar** (Oyunlar, Geçmiş), **Performans** (Sensörler, GPU, Benchmark), **Ayarlar** (Ayarlar, Durum).
+   - Sol alttaki satırlar Sonar, Afterburner ve sıcaklık alarmının gerçek durumudur; tıklayınca Durum sayfası açılır.
 
 3. **Oyunları Ayarlama (Oyunlar sayfası):**
    - Warden açıldıktan yaklaşık 30 saniye sonra yüklü oyunları kendisi tarar. Yeni veya kaldırılmış oyun varsa bildirim gösterir; bildirime tıklayınca bu sayfa açılır. Ayarlar → Sonar profil geçişi kartından kapatılabilir.
@@ -55,8 +57,8 @@ dotnet run -c Release
    - İstediğiniz metriğin yanındaki `★` butonuna basarak üstteki Hızlı Bakış alanına sabitleyin.
    - `📈` butonuna basarak 60 saniyelik canlı grafiğe dahil edin.
    - **Kayıt:** "⏺ Kaydı başlat" ile o anki değerleri CSV dosyasına yazar (Excel ile açılır). "Kuralı olan bir oyun açıkken otomatik kaydet" seçiliyse oyun açılınca başlar, kapanınca durur. Dosyalar: `%AppData%\Warden\sessions`.
-   - **Sıcaklık alarmı (Ayarlar):** CPU veya GPU sıcaklığı 10 saniye boyunca sınırın (varsayılan CPU 90°C, GPU 85°C) üstünde kalırsa bildirim gelir.
-   - **Oturum özeti (Ayarlar → Donanım izleme):** Kuralı olan bir oyun kapanınca oynama süresi ve oyun boyunca görülen en yüksek CPU/GPU sıcaklığı bildirim olarak gösterilir (ör. "War Thunder · 1 sa 42 dk / CPU en yüksek 88 °C · GPU en yüksek 79 °C"). 1 dakikadan kısa oturumlar gösterilmez.
+   - **Sıcaklık alarmı (Bildirimler):** CPU veya GPU sıcaklığı 10 saniye boyunca sınırın (varsayılan CPU 90°C, GPU 85°C) üstünde kalırsa bildirim gelir.
+   - **Oturum özeti (Bildirimler):** Kuralı olan bir oyun kapanınca oynama süresi ve oyun boyunca görülen en yüksek CPU/GPU sıcaklığı bildirim olarak gösterilir (ör. "War Thunder · 1 sa 42 dk / CPU en yüksek 88 °C · GPU en yüksek 79 °C"). 1 dakikadan kısa oturumlar gösterilmez.
 
 5. **GPU Monitör & Afterburner (GPU):**
    - NVIDIA, AMD ve Intel ekran kartlarını destekler. GPU saat hızı belirlenen sınırı aştığında hedef MSI Afterburner profilini otomatik uygular (Afterburner farklı bir klasöre kuruluysa da bulunur).

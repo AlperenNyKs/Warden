@@ -147,10 +147,10 @@ namespace Warden
         {
             (string icon, string color) = check.State switch
             {
-                CheckState.Ok => ("✔", "#7EE787"),
-                CheckState.Warning => ("!", "#FACC15"),
-                CheckState.Error => ("✖", "#FF3B5C"),
-                _ => ("…", "#A3A3B2")
+                CheckState.Ok => ("✔", "#5FD6A0"),
+                CheckState.Warning => ("!", "#FFC857"),
+                CheckState.Error => ("✖", "#FF4D63"),
+                _ => ("…", "#A0A6B4")
             };
 
             var row = new Border
@@ -188,7 +188,7 @@ namespace Warden
                 {
                     Text = check.Detail,
                     Foreground = (Brush)FindResource("TxtSecond"),
-                    FontSize = 11,
+                    FontSize = 12,
                     TextWrapping = TextWrapping.Wrap,
                     Margin = new Thickness(0, 2, 12, 0)
                 });

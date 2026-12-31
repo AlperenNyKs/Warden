@@ -99,8 +99,8 @@ namespace Warden
             {
                 var card = new Border
                 {
-                    Background = BrushFrom("#101016"),
-                    BorderBrush = BrushFrom("#2A2A35"),
+                    Background = BrushFrom("#14171E"),
+                    BorderBrush = BrushFrom("#2A2F3A"),
                     BorderThickness = new Thickness(1),
                     CornerRadius = new CornerRadius(8),
                     Padding = new Thickness(12, 8, 12, 8),
@@ -125,7 +125,7 @@ namespace Warden
                 {
                     Text = item.Category,
                     Foreground = (Brush)FindResource("Accent"),
-                    FontSize = 9,
+                    FontSize = 12,
                     FontWeight = FontWeights.Bold
                 };
                 badgeBorder.Child = badgeText;
@@ -135,7 +135,7 @@ namespace Warden
                 var btnStar = new Button
                 {
                     Content = "★",
-                    Foreground = BrushFrom("#FACC15"),
+                    Foreground = BrushFrom("#FFC857"),
                     Background = Brushes.Transparent,
                     BorderThickness = new Thickness(0),
                     Cursor = Cursors.Hand,
@@ -159,7 +159,7 @@ namespace Warden
                 {
                     Text = item.Name,
                     Foreground = (Brush)FindResource("TxtSecond"),
-                    FontSize = 11,
+                    FontSize = 12,
                     Margin = new Thickness(0, 4, 0, 2),
                     TextTrimming = TextTrimming.CharacterEllipsis
                 };
@@ -230,8 +230,8 @@ namespace Warden
             {
                 var badge = new Border
                 {
-                    Background = BrushFrom("#101016"),
-                    BorderBrush = BrushFrom("#2A2A35"),
+                    Background = BrushFrom("#14171E"),
+                    BorderBrush = BrushFrom("#2A2F3A"),
                     BorderThickness = new Thickness(1),
                     CornerRadius = new CornerRadius(6),
                     Padding = new Thickness(8, 4, 8, 4),
@@ -255,8 +255,8 @@ namespace Warden
                 var txt = new TextBlock
                 {
                     Text = $"{s.Name}: {s.FormattedValue}",
-                    Foreground = BrushFrom("#D6D6E0"),
-                    FontSize = 10,
+                    Foreground = BrushFrom("#EEF0F4"),
+                    FontSize = 12,
                     FontWeight = FontWeights.SemiBold,
                     VerticalAlignment = VerticalAlignment.Center
                 };
@@ -265,12 +265,12 @@ namespace Warden
                 var btnRemove = new Button
                 {
                     Content = "✕",
-                    Foreground = BrushFrom("#7A7A88"),
+                    Foreground = BrushFrom("#737A8A"),
                     Background = Brushes.Transparent,
                     BorderThickness = new Thickness(0),
                     Margin = new Thickness(6, 0, 0, 0),
                     Cursor = Cursors.Hand,
-                    FontSize = 10,
+                    FontSize = 12,
                     Tag = s.Id,
                     VerticalAlignment = VerticalAlignment.Center
                 };
@@ -388,9 +388,9 @@ namespace Warden
                         {
                             row.txtVal.Text = item.FormattedValue;
                             row.btnStar.Content = item.IsFavorite ? "★" : "☆";
-                            row.btnStar.Foreground = BrushFrom(item.IsFavorite ? "#FACC15" : "#4A4A58");
+                            row.btnStar.Foreground = BrushFrom(item.IsFavorite ? "#FFC857" : "#596070");
                             row.btnStar.ToolTip = item.IsFavorite ? Loc.Get("UnpinFromFavorites") : Loc.Get("PinToFavorites");
-                            row.btnGraph.Foreground = BrushFrom(item.IsOnGraph ? item.GraphColor : "#4A4A58");
+                            row.btnGraph.Foreground = BrushFrom(item.IsOnGraph ? item.GraphColor : "#596070");
                             row.btnGraph.ToolTip = item.IsOnGraph ? Loc.Get("RemoveFromGraph") : Loc.Get("PlotOnGraph");
                         }
                     }
@@ -423,7 +423,7 @@ namespace Warden
                     Background = (Brush)FindResource("BgCard"),
                     BorderBrush = (Brush)FindResource("BorderLight"),
                     BorderThickness = new Thickness(1),
-                    CornerRadius = new CornerRadius(10),
+                    CornerRadius = new CornerRadius(8),
                     Padding = new Thickness(16, 12, 16, 12),
                     Margin = new Thickness(0, 0, 0, 14)
                 };
@@ -481,8 +481,8 @@ namespace Warden
                     {
                         Content = item.IsFavorite ? "★" : "☆",
                         Foreground = item.IsFavorite 
-                            ? BrushFrom("#FACC15") 
-                            : BrushFrom("#4A4A58"),
+                            ? BrushFrom("#FFC857") 
+                            : BrushFrom("#596070"),
                         Background = Brushes.Transparent,
                         BorderThickness = new Thickness(0),
                         Cursor = Cursors.Hand,
@@ -506,7 +506,7 @@ namespace Warden
                         Content = "📈",
                         Foreground = item.IsOnGraph
                             ? BrushFrom(item.GraphColor)
-                            : BrushFrom("#4A4A58"),
+                            : BrushFrom("#596070"),
                         Background = Brushes.Transparent,
                         BorderThickness = new Thickness(0),
                         Cursor = Cursors.Hand,
@@ -576,7 +576,7 @@ namespace Warden
                     Y1 = y,
                     X2 = width,
                     Y2 = y,
-                    Stroke = BrushFrom("#1C1C24"),
+                    Stroke = BrushFrom("#1F232C"),
                     StrokeThickness = 1,
                     StrokeDashArray = new DoubleCollection { 3, 3 }
                 };

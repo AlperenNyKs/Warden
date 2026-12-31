@@ -1,40 +1,43 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <!-- ── Warden Color Palette (HUD: siyah + turuncu) ── -->
-    <SolidColorBrush x:Key="BgMain"       Color="#0B0B0F"/>
-    <SolidColorBrush x:Key="BgSidebar"    Color="#08080B"/>
-    <SolidColorBrush x:Key="BgSurface"    Color="#101016"/>
-    <SolidColorBrush x:Key="BgCard"       Color="#13131A"/>
-    <SolidColorBrush x:Key="BgCardHover"  Color="#1A1A23"/>
-    <SolidColorBrush x:Key="BgWidget"     Color="#16161E"/>
-    <SolidColorBrush x:Key="BgInput"      Color="#0F0F14"/>
-    <SolidColorBrush x:Key="BgHover"      Color="#1E1E28"/>
+    <!-- ── Warden Color Palette (siyah + turuncu; GPU buz mavisi, iyi durum yeşil) ── -->
+    <SolidColorBrush x:Key="BgMain"       Color="#0B0D11"/>
+    <SolidColorBrush x:Key="BgSidebar"    Color="#08090C"/>
+    <SolidColorBrush x:Key="BgSurface"    Color="#08090C"/>
+    <SolidColorBrush x:Key="BgCard"       Color="#0E1015"/>
+    <SolidColorBrush x:Key="BgCardHover"  Color="#14171E"/>
+    <SolidColorBrush x:Key="BgWidget"     Color="#14171E"/>
+    <SolidColorBrush x:Key="BgInput"      Color="#0A0C10"/>
+    <SolidColorBrush x:Key="BgHover"      Color="#1B1F28"/>
     
     <!-- Accents -->
     <SolidColorBrush x:Key="Accent"       Color="#FF8A3D"/>
     <SolidColorBrush x:Key="AccentDim"    Color="#1AFF8A3D"/>
     <SolidColorBrush x:Key="AccentHov"    Color="#FFA463"/>
     <SolidColorBrush x:Key="AccentPill"   Color="#26FF8A3D"/>
-    <SolidColorBrush x:Key="AccentRed"    Color="#FF3B5C"/>
-    <SolidColorBrush x:Key="AccentRedDim" Color="#22FF3B5C"/>
-    <SolidColorBrush x:Key="AccentRedHov" Color="#FF5270"/>
+    <SolidColorBrush x:Key="AccentRed"    Color="#FF4D63"/>
+    <SolidColorBrush x:Key="AccentRedDim" Color="#22FF4D63"/>
+    <SolidColorBrush x:Key="AccentRedHov" Color="#FF6679"/>
     
     <!-- Typography -->
-    <SolidColorBrush x:Key="TxtPrimary"   Color="#EDEDF2"/>
-    <SolidColorBrush x:Key="TxtSecond"    Color="#A3A3B2"/>
-    <SolidColorBrush x:Key="TxtMuted"     Color="#5C5C6B"/>
+    <SolidColorBrush x:Key="TxtPrimary"   Color="#EEF0F4"/>
+    <SolidColorBrush x:Key="TxtSecond"    Color="#A0A6B4"/>
+    <SolidColorBrush x:Key="TxtMuted"     Color="#737A8A"/>
     
     <!-- Borders -->
-    <SolidColorBrush x:Key="Border"       Color="#22222B"/>
-    <SolidColorBrush x:Key="BorderLight"  Color="#2A2A35"/>
+    <SolidColorBrush x:Key="Border"       Color="#1F232C"/>
+    <SolidColorBrush x:Key="BorderLight"  Color="#2A2F3A"/>
     <SolidColorBrush x:Key="BorderGlow"   Color="#55FF8A3D"/>
-    <SolidColorBrush x:Key="Green"        Color="#FF8A3D"/>
-    <SolidColorBrush x:Key="Red"          Color="#FF3B5C"/>
+    <SolidColorBrush x:Key="Green"        Color="#5FD6A0"/>
+    <SolidColorBrush x:Key="Amber"        Color="#FFC857"/>
+    <SolidColorBrush x:Key="GpuBlue"      Color="#5CC8FF"/>
+    <SolidColorBrush x:Key="Red"          Color="#FF4D63"/>
 
     <!-- ── ScrollBar Style ── -->
     <Style TargetType="ScrollBar">
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="Width" Value="8"/>
+        <Setter Property="MinWidth" Value="0"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ScrollBar">
@@ -44,7 +47,7 @@
                                 <Thumb>
                                     <Thumb.Template>
                                         <ControlTemplate TargetType="Thumb">
-                                            <Border x:Name="thumbBorder" Background="#4A4A58" CornerRadius="3" Margin="1,0"/>
+                                            <Border x:Name="thumbBorder" Background="{StaticResource BorderLight}" CornerRadius="3" Margin="1,0"/>
                                             <ControlTemplate.Triggers>
                                                 <Trigger Property="IsMouseOver" Value="True">
                                                     <Setter TargetName="thumbBorder" Property="Background" Value="#FF8A3D"/>
@@ -194,29 +197,49 @@
         </Style.Triggers>
     </Style>
 
-    <!-- ── Sidebar Capsule Button Style ── -->
-    <Style x:Key="SidebarButton" TargetType="Button">
+    <!-- ── Menü düğmesi: simge + ad ── -->
+    <Style x:Key="NavButton" TargetType="Button">
         <Setter Property="Background"      Value="Transparent"/>
         <Setter Property="Foreground"      Value="{StaticResource TxtSecond}"/>
-        <Setter Property="BorderThickness" Value="0"/>
-        <Setter Property="Height"          Value="60"/>
-        <Setter Property="Width"           Value="76"/>
         <Setter Property="Cursor"          Value="Hand"/>
-        <Setter Property="FontFamily"      Value="Segoe UI"/>
+        <Setter Property="FontFamily"      Value="Segoe UI Variable Text, Segoe UI"/>
+        <Setter Property="FontSize"        Value="13"/>
+        <Setter Property="Margin"          Value="0,0,0,2"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="bdCapsule" Background="{TemplateBinding Background}"
-                            CornerRadius="6" Margin="4,0,4,0">
-                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    <Border x:Name="bd" Background="{TemplateBinding Background}" CornerRadius="6" Padding="12,10">
+                        <ContentPresenter HorizontalAlignment="Left" VerticalAlignment="Center"/>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="bdCapsule" Property="Background" Value="{StaticResource BgHover}"/>
-                            <Setter Property="Foreground"                  Value="{StaticResource TxtPrimary}"/>
+                            <Setter TargetName="bd" Property="Background" Value="{StaticResource BgHover}"/>
                         </Trigger>
-                        <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="bdCapsule" Property="Background" Value="{StaticResource BgWidget}"/>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- ── Sayfa üstündeki sekme: seçilinin altı çizili (kenar rengi koddan) ── -->
+    <Style x:Key="TabButton" TargetType="Button">
+        <Setter Property="Background"      Value="Transparent"/>
+        <Setter Property="Foreground"      Value="{StaticResource TxtSecond}"/>
+        <Setter Property="BorderBrush"     Value="Transparent"/>
+        <Setter Property="Cursor"          Value="Hand"/>
+        <Setter Property="FontFamily"      Value="Segoe UI Variable Text, Segoe UI"/>
+        <Setter Property="FontSize"        Value="13"/>
+        <Setter Property="Margin"          Value="0,0,22,0"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="bd" Background="Transparent" BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="0,0,0,2" Padding="0,6,0,8">
+                        <ContentPresenter/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter Property="Foreground" Value="{StaticResource TxtPrimary}"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -230,6 +253,8 @@
 
     <!-- ── Styled TextBox ── -->
     <Style TargetType="TextBox">
+        <Setter Property="MinHeight" Value="34"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
         <Setter Property="Background"      Value="{StaticResource BgInput}"/>
         <Setter Property="Foreground"      Value="{StaticResource TxtPrimary}"/>
         <Setter Property="BorderBrush"     Value="{StaticResource Border}"/>
