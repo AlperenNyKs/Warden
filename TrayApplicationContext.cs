@@ -420,7 +420,8 @@ namespace Warden
                 Log,
                 OnConnectionLost,
                 OnConnectionRestored,
-                OnGameSessionChanged
+                OnGameSessionChanged,
+                ActiveGame
             );
             _watcher.SetSwitchingEnabled(Config.ModuleSonar);
             _watcher.Start();
@@ -1206,6 +1207,10 @@ namespace Warden
 
         private void OnGameSessionChanged(string? game)
         {
+            // Sınır değişiyorsa önceki oyunun alarm beklemesi yeni sınırın uyarısını susturmasın
+            if (Config.TempLimitsFor(ActiveGame) != Config.TempLimitsFor(game))
+                lock (_telemetryHandlerLock) _tempAlarm.Reset();
+
             ActiveGame = game;
             ActiveGameSince = game != null ? DateTime.Now : null;
             ApplyGameGpuProfile();
