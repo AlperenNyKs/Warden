@@ -84,7 +84,8 @@ namespace Warden
             Action<string> onLog,
             Action? onConnectionLost = null,
             Action? onConnectionRestored = null,
-            Action<string?>? onGameSessionChanged = null)
+            Action<string?>? onGameSessionChanged = null,
+            string? activeGame = null)
         {
             _client = client;
             _intervalMs = intervalMs;
@@ -96,6 +97,10 @@ namespace Warden
             _onConnectionLost = onConnectionLost;
             _onConnectionRestored = onConnectionRestored;
             _onGameSessionChanged = onGameSessionChanged;
+
+            // Oyun sürerken watcher yeniden kurulduysa oturumu devral; yoksa oyunun kapandığı hiç bildirilmez
+            _activeRuleProcess = _reportedGame = activeGame;
+            _activeRuleStillRunning = activeGame != null;
         }
 
         public void Start()

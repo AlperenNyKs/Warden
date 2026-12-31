@@ -58,6 +58,8 @@ namespace Warden
 
         // GPU Monitor
         private readonly AfterburnerService _afterburner = new();
+        private readonly GameGpuProfileState _gameGpu = new();
+        private readonly object _gameGpuLock = new();
         private DateTime _lastGpuProfileApplied = DateTime.MinValue;
         private bool _gpuProfileApplied;          // Profil uygulandı (ve hedef/profil ayarı değişmedi)
         private bool _gpuDroppedBelowLimit;       // Uygulamadan sonra saat sınırın altına indi mi
@@ -263,7 +265,7 @@ namespace Warden
             // Sadece kural/preset değiştiyse → watcher'ı durdurmadan hot-update.
             // (Eskiden her ayar değişiminde schtasks.exe 3-4 kez senkron çalıştırılıyor ve
             //  cihaz denetim zamanlayıcısı sıfırlanıyordu; artık gerek yok.)
-            _watcher.UpdateConfig(Config.DefaultPresetId, Config.Rules);
+            _watcher.UpdateConfig(Config.DefaultPresetId, Config.WatchedGames());
             _watcher.SetSwitchingEnabled(Config.ModuleSonar);
         }
 
@@ -282,6 +284,7 @@ namespace Warden
                 Log("[Recorder] Recording stopped (hardware module off).");
             }
 
+            ApplyGameGpuProfile();   // oyundayken profil değişmiş veya modül kapatılmış olabilir
             ApplyBenchmarkHotkey();
             ApplyDeviceBattery();
             ApplyNetworkMonitor();
@@ -411,13 +414,14 @@ namespace Warden
                 _client,
                 Config.CheckIntervalMilliseconds,
                 Config.DefaultPresetId,
-                Config.Rules,
+                Config.WatchedGames(),
                 OnPresetChanged,
                 OnActiveWindowChanged,
                 Log,
                 OnConnectionLost,
                 OnConnectionRestored,
-                OnGameSessionChanged
+                OnGameSessionChanged,
+                ActiveGame
             );
             _watcher.SetSwitchingEnabled(Config.ModuleSonar);
             _watcher.Start();
@@ -513,6 +517,7 @@ namespace Warden
                 // Cihazları otomatik devre dışı bırakma ve sürekli denetimi başlat
                 StartDeviceEnforcement();
 
+                ApplyGameGpuProfile();
                 ApplyBenchmarkHotkey();
                 ApplyDeviceBattery();
                 if (!Network.IsRunning) NetworkTraceSession.StopOrphan();   // önceki çökmeden kalan ölçüm oturumu
@@ -1167,7 +1172,7 @@ namespace Warden
                 try
                 {
                     if (Config.GpuProfileActive && snapshot.PrimaryGpu != null) HandleGpuProfile(snapshot.PrimaryGpu);
-                    if (Config.TempAlarmEnabled) HandleTempAlarm(snapshot);
+                    HandleTempAlarm(snapshot);
                     _sessionSummary.Observe(snapshot.CpuTemperature, snapshot.PrimaryGpu?.TemperatureCelsius, DateTime.UtcNow);
                     if (Recorder.IsRecording) Recorder.Write(snapshot);
                 }
@@ -1182,9 +1187,10 @@ namespace Warden
         private void HandleTempAlarm(TelemetrySnapshot snapshot)
         {
             float? gpuTemp = snapshot.PrimaryGpu is { TemperatureCelsius: > 0 } g ? g.TemperatureCelsius : null;
+            var limits = Config.TempLimitsFor(ActiveGame);   // sınır yoksa okuma da verilmez, süre sayacı sıfırlanır
             var alerts = _tempAlarm.Evaluate(DateTime.UtcNow,
-                ("CPU", snapshot.CpuTemperature, (float)Config.CpuTempLimit),
-                ("GPU", gpuTemp, (float)Config.GpuTempLimit));
+                ("CPU", limits.Cpu != null ? snapshot.CpuTemperature : null, limits.Cpu ?? 0),
+                ("GPU", limits.Gpu != null ? gpuTemp : null, limits.Gpu ?? 0));
 
             foreach (var a in alerts)
             {
@@ -1202,8 +1208,13 @@ namespace Warden
 
         private void OnGameSessionChanged(string? game)
         {
+            // Sınır değişiyorsa önceki oyunun alarm beklemesi yeni sınırın uyarısını susturmasın
+            if (Config.TempLimitsFor(ActiveGame) != Config.TempLimitsFor(game))
+                lock (_telemetryHandlerLock) _tempAlarm.Reset();
+
             ActiveGame = game;
             ActiveGameSince = game != null ? DateTime.Now : null;
+            ApplyGameGpuProfile();
             _app.Dispatcher.BeginInvoke(new Action(() => _mainWindow?.OnGameSessionChanged()));
 
             var summary = _sessionSummary.OnSessionChanged(game, DateTime.UtcNow);
@@ -1298,8 +1309,38 @@ namespace Warden
             }
         }
 
+        /// <summary>
+        /// Oyuna özel Afterburner profilini oyun açılınca uygular, kapanınca genel profile (TargetProfile) döner.
+        /// Oturum (watcher), ayar (UI) ve çıkış farklı thread'lerden gelir → sıralanır.
+        /// </summary>
+        private void ApplyGameGpuProfile(bool exiting = false)
+        {
+            lock (_gameGpuLock)
+            {
+                string? game = exiting ? null : ActiveGame;
+                int? wanted = Config.ModuleGpuProfile ? Config.ProfileOf(game)?.GpuProfile : null;
+                if (_gameGpu.Next(wanted, Config.TargetProfile) is not int profile) return;
+
+                if (!_afterburner.ApplyProfile(profile))
+                {
+                    Log($"[GPU Monitor] Game profile {profile} could not be applied: MSI Afterburner is not installed or could not be started.");
+                    return;
+                }
+                _gameGpu.Applied(wanted);
+                _gpuProfileApplied = false;                  // saat sınırı izlemesi baştan başlasın
+                _lastGpuProfileApplied = DateTime.UtcNow;
+                Log(wanted != null
+                    ? $"[GPU Monitor] {game}: Afterburner profile {profile} applied."
+                    : $"[GPU Monitor] Back to default Afterburner profile {profile}.");
+                if (wanted != null)
+                    ShowBalloon(2000, Loc.Format("GameGpuProfileApplied", GameDisplayName(game!), profile), ToolTipIcon.Info);
+            }
+        }
+
         private void HandleGpuProfile(GpuData gpu)
         {
+            if (_gameGpu.Active != null) return;   // oyunun kendi profili varken saat sınırı kuralı araya girmez
+
             // Hedef MHz 0 (veya altı) ise otomatik profil devre dışı kabul edilir
             if (Config.TargetMhz <= 0) return;
 
@@ -1428,6 +1469,7 @@ namespace Warden
             Safe(() => _battery.Dispose());
             Safe(() => Network.Dispose());
             Safe(() => _watcher?.Stop());
+            Safe(() => ApplyGameGpuProfile(exiting: true));   // oyun açıkken çıkılırsa genel GPU profiline dön
             Safe(() => Recorder.Dispose());
             Safe(() => Telemetry.Dispose());
             Safe(() => _app.Dispatcher.Invoke(() =>

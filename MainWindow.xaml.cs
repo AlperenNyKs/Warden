@@ -266,7 +266,6 @@ namespace Warden
         // Sayfa → onu kontrol eden modül (null: her zaman açık sayfa)
         private static string? ModuleOfPage(string page) => page switch
         {
-            "profiles"  => "sonar",
             "devices"   => "devices",
             "gpu"       => "gpu",
             "telemetry" => "hardware",
@@ -277,7 +276,6 @@ namespace Warden
 
         private bool IsModuleOn(string module) => module switch
         {
-            "sonar"    => _context.Config.ModuleSonar,
             "devices"  => _context.Config.ModuleAudioDevices,
             "hardware" => _context.Config.ModuleHardware,
             "gpu"      => _context.Config.GpuProfileActive,
@@ -291,13 +289,13 @@ namespace Warden
         {
             var modulePages = new (Button Nav, FrameworkElement Page, string Module)[]
             {
-                (btnNavHome,      pageProfiles,      "sonar"),
                 (btnNavDevice,    pageDeviceManager, "devices"),
                 (btnNavGpu,       pageGpuMonitor,    "gpu"),
                 (btnNavTelemetry, pageTelemetry,     "hardware"),
                 (btnNavBenchmark, pageBenchmark,     "benchmark"),
                 (btnNavNetwork,   pageNetwork,       "network"),
             };
+            pageProfiles.ApplySonarState();   // oyun ayarları Sonar kapalıyken de kullanılır
             foreach (var (nav, page, module) in modulePages)
             {
                 bool on = IsModuleOn(module);
@@ -325,7 +323,6 @@ namespace Warden
             var cfg = _context.Config;
             switch (ModuleOfPage(_currentPage))
             {
-                case "sonar":    cfg.ModuleSonar = true; break;
                 case "devices":  cfg.ModuleAudioDevices = true; break;
                 case "hardware": cfg.ModuleHardware = true; break;
                 case "gpu":      cfg.ModuleGpuProfile = true; cfg.ModuleHardware = true; break;
@@ -336,7 +333,6 @@ namespace Warden
             _context.SaveConfig();
             _context.ReloadConfig();
             LoadInitialConfig();   // ayarlar sayfasındaki modül kutularını güncelle
-            if (cfg.ModuleSonar) RefreshPresetsIfNeeded();
             ShowPage(_currentPage);
         }
 

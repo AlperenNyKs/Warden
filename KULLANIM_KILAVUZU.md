@@ -42,12 +42,13 @@ dotnet run -c Release
 2. **Panel:**
    - Uygulama bu sayfayla açılır. Aktif oyun ve oturum süresi, CPU/GPU sıcaklık göstergeleri, son 60 saniyelik sıcaklık grafiği, bellek / GPU hot spot / fan / CPU gücü ve bağlantı durumları tek ekranda. Buradan kayıt başlatabilir veya oyunları tarayabilirsin.
 
-3. **Profilleri Ayarlama (Sonar):**
+3. **Oyunları Ayarlama (Oyunlar sayfası):**
    - Warden açıldıktan yaklaşık 30 saniye sonra yüklü oyunları kendisi tarar. Yeni veya kaldırılmış oyun varsa bildirim gösterir; bildirime tıklayınca bu sayfa açılır. Ayarlar → Sonar profil geçişi kartından kapatılabilir.
    - İstediğiniz an **"Yüklü Oyunları Tara"** butonuyla elle de tarayabilirsiniz.
    - SteelSeries GG'de oyuna özel bir profili olan oyunlara (ör. "Valorant Pro Preset", "War Thunder") o profil otomatik atanır. Var olan kurallarınız değiştirilmez; otomatik atanan bir kuralı silerseniz tekrar atanmaz.
    - Bilgisayardan kaldırılan oyunlar bir sonraki taramada listeden ve kurallardan silinir. Elle eklediğiniz oyunlara dokunulmaz.
    - Diğer oyunlar için karşısındaki menüden SteelSeries Sonar profilini eşleştirin.
+   - **"Oyun ayarları"** düğmesiyle oyuna özel Afterburner profili ve CPU / GPU sıcaklık sınırı verin. Boş alan genel ayarı kullanır. GPU profili oyun açılınca uygulanır, kapanınca GPU sayfasındaki varsayılan profil yeniden uygulanır. Oyuna verilen sınır, sıcaklık alarmı kapalı olsa bile uyarır.
 
 4. **Sistem Telemetrisi (Sensörler):**
    - CPU ve GPU sıcaklıkları, saat hızları, watt tüketimleri ve kullanım oranlarını canlı izleyin.
