@@ -25,6 +25,7 @@ namespace Warden
         private readonly System.Windows.Threading.Dispatcher _dispatcher;
         private readonly Func<AppConfig> _config;
         private readonly Action<string> _log;
+        private readonly Action<string> _notify;
         private readonly Dictionary<BatteryDeviceKind, Entry> _entries = new();
         private System.Threading.Timer? _timer;
         private int _polling;
@@ -37,14 +38,16 @@ namespace Warden
             public int? LastPercent;
             public bool LastCharging;
             public bool? Online;
+            public readonly BatteryAlert Alert = new();
             public int StalledPolls;   // art arda kaç okumada dongle takılı kaldı
         }
 
-        public BatteryTrayIcons(System.Windows.Threading.Dispatcher dispatcher, Func<AppConfig> config, Action<string> log)
+        public BatteryTrayIcons(System.Windows.Threading.Dispatcher dispatcher, Func<AppConfig> config, Action<string> log, Action<string> notify)
         {
             _dispatcher = dispatcher;
             _config = config;
             _log = log;
+            _notify = notify;
         }
 
         /// <summary>Son okumayı güncel ayarlarla (renk, eşik, cihaz seçimi) yeniden çizer. UI thread'inden çağrılır.</summary>
@@ -131,6 +134,9 @@ namespace Warden
                     e.LastCharging = r.Charging;
                 }
 
+                if (e.Alert.ShouldNotify(r.Percent, r.Charging, cfg.BatteryLowPercent, cfg.BatteryCriticalPercent))
+                    _notify(Loc.Format("NotifyBattery", r.Name, r.Percent!));
+
                 var level = DeviceBattery.Classify(r.Percent, r.Charging, cfg.BatteryLowPercent, cfg.BatteryCriticalPercent);
                 SetIcon(e, Render(r.Kind, e.LastPercent, level));
                 e.Icon.Text = Truncate(r.Percent != null
@@ -159,7 +165,7 @@ namespace Warden
                 e.StalledPolls = r.DongleStalled ? e.StalledPolls + 1 : 0;
                 if (e.StalledPolls != StallPolls) continue;
                 _log($"[Battery] {r.Kind} dongle stalled: headset connected but no battery reply; needs a physical replug.");
-                e.Icon.ShowBalloonTip(10000, "Warden", Loc.Format("BatteryStalledNotice", r.Name), ToolTipIcon.Info);
+                _notify(Loc.Format("BatteryStalledNotice", r.Name));
             }
         }
 

@@ -134,6 +134,7 @@ namespace Warden
                                                       .ToList();
 
             NormalizeGameProfiles();
+            NormalizeNotifications();
 
             DisabledDevices ??= new();
             DisabledDeviceNames ??= new();
