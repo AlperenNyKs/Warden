@@ -75,14 +75,16 @@ namespace Warden.Tests
         {
             var cfg = new AppConfig { DefaultPresetId = "def" };
             cfg.Rules["a.exe"] = "p1";
+            cfg.Rules["c.exe"] = "";          // Sonar profili "Varsayılan"
             cfg.SetProfile("A.exe", new GameProfile { GpuProfile = 1 });
             cfg.SetProfile("b.exe", new GameProfile { GpuProfile = 2 });
 
             var games = cfg.WatchedGames();
-            Assert.Equal(2, games.Count);
+            Assert.Equal(3, games.Count);
+            Assert.Equal("def", games["c.exe"]);
             Assert.Equal("p1", games["a.exe"]);
             Assert.Equal("def", games["b.exe"]);
-            Assert.Single(cfg.Rules);
+            Assert.Equal("", cfg.Rules["c.exe"]);
         }
 
         [Fact]

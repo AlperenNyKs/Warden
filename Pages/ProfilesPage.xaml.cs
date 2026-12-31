@@ -64,6 +64,17 @@ namespace Warden
             }
         }
 
+        private bool? _sonarOn;
+
+        /// <summary>Sonar modülü kapalıyken yalnızca Sonar profili seçimleri kapanır; oyunların diğer ayarları kullanılabilir.</summary>
+        internal void ApplySonarState()
+        {
+            if (_sonarOn == _context.Config.ModuleSonar) return;
+            _sonarOn = _context.Config.ModuleSonar;
+            cbDefaultPreset.IsEnabled = _context.Config.ModuleSonar;
+            RenderRulesList();
+        }
+
         internal void RenderRulesList()
         {
             spRules.Children.Clear();
@@ -72,6 +83,8 @@ namespace Warden
             {
                 spRules.Children.Add(BuildRuleItem(rule.Key, rule.Value));
             }
+            foreach (var game in _context.Config.GameProfiles.Keys.Where(g => !_context.Config.Rules.ContainsKey(g)).ToList())
+                spRules.Children.Add(BuildRuleItem(game, ""));
 
             // Empty row for adding a new rule
             spRules.Children.Add(BuildAddRow());
@@ -104,6 +117,7 @@ namespace Warden
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) }); // Exe
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(30) });                   // Arrow
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) }); // Preset
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(150) });                  // Oyuna özel ayarlar
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });                      // Delete
 
             // Exe ComboBox
@@ -139,12 +153,13 @@ namespace Warden
 
             // Preset ComboBox
             var cbPreset = new ComboBox { DisplayMemberPath = "Text", SelectedValuePath = "Value" };
+            cbPreset.Items.Add(new PresetComboBoxItem { Text = Loc.Get("GamePresetDefault"), Value = "" });
             foreach (var p in _host.SonarPresets.Where(x => x.virtualAudioDevice == "game"))
             {
                 cbPreset.Items.Add(new PresetComboBoxItem { Text = p.name, Value = p.id });
             }
-            if (!string.IsNullOrEmpty(currentPresetId))
-                SelectComboBoxByValue(cbPreset, currentPresetId);
+            SelectComboBoxByValue(cbPreset, currentPresetId);
+            cbPreset.IsEnabled = _context.Config.ModuleSonar;
             Grid.SetColumn(cbPreset, 2);
             grid.Children.Add(cbPreset);
 
@@ -161,11 +176,12 @@ namespace Warden
             btnDel.Click += (s, e) =>
             {
                 _context.Config.Rules.Remove(originalKey);
+                _context.Config.GameProfiles.Remove(originalKey);
                 _context.SaveConfig();
                 _context.ReloadConfig();
                 RenderRulesList();
             };
-            Grid.SetColumn(btnDel, 3);
+            Grid.SetColumn(btnDel, 4);
             grid.Children.Add(btnDel);
 
             // Save logic
@@ -197,6 +213,8 @@ namespace Warden
                 if (keyChanged)
                 {
                     _context.Config.Rules.Remove(originalKey);
+                    if (_context.Config.GameProfiles.Remove(originalKey, out var moved))
+                        _context.Config.GameProfiles[newKey] = moved;
                     if (!_context.Config.DiscoveredGames.Contains(newKey, StringComparer.OrdinalIgnoreCase))
                         _context.Config.DiscoveredGames.Add(newKey);
                 }
@@ -214,8 +232,118 @@ namespace Warden
             cbExe.SelectionChanged += (s, e) => saveRule();
             cbPreset.SelectionChanged += (s, e) => saveRule();
 
-            rowBorder.Child = grid;
+            var details = BuildGameSettings(originalKey, out var btnDetails);
+            Grid.SetColumn(btnDetails, 3);
+            grid.Children.Add(btnDetails);
+
+            var row = new StackPanel();
+            row.Children.Add(grid);
+            row.Children.Add(details);
+            rowBorder.Child = row;
             return rowBorder;
+        }
+
+        private string? _openGame;   // ayarları açık oyun; liste yeniden çizilince de açık kalır
+
+        /// <summary>
+        /// Oyunun kendi GPU profili ve sıcaklık sınırları. Boş alan genel ayarı kullanır.
+        /// <paramref name="toggle"/> satırdaki özet düğmesidir; paneli açıp kapatır.
+        /// </summary>
+        private UIElement BuildGameSettings(string game, out Button toggle)
+        {
+            var cfg = _context.Config;
+            var saved = cfg.ProfileOf(game);
+
+            var cbGpu = new ComboBox { Width = 150, IsEnabled = cfg.ModuleGpuProfile };
+            cbGpu.Items.Add(Loc.Get("GameUseGlobal"));
+            for (int i = 1; i <= 5; i++) cbGpu.Items.Add(Loc.Format("GameGpuProfileN", i));
+            cbGpu.SelectedIndex = saved?.GpuProfile ?? 0;
+
+            System.Windows.Controls.TextBox LimitBox(int? value) => new()
+            {
+                Width = 70, Height = 34, VerticalContentAlignment = VerticalAlignment.Center, Text = value?.ToString() ?? "", IsEnabled = cfg.ModuleHardware,
+                HorizontalContentAlignment = System.Windows.HorizontalAlignment.Center
+            };
+            var txtCpu = LimitBox(saved?.CpuTempLimit);
+            var txtGpu = LimitBox(saved?.GpuTempLimit);
+
+            var button = new Button
+            {
+                Style = (Style)FindResource("FlatButton"), Padding = new Thickness(10, 6, 10, 6),
+                Margin = new Thickness(12, 0, 0, 0), ToolTip = Loc.Get("GameSettingsTip")
+            };
+            void ShowSummary()
+            {
+                var p = cfg.ProfileOf(game);
+                var parts = new List<string>();
+                if (p?.GpuProfile is int g) parts.Add(Loc.Format("GameGpuProfileN", g));
+                if (p?.CpuTempLimit is int c) parts.Add($"CPU {c}°");
+                if (p?.GpuTempLimit is int t) parts.Add($"GPU {t}°");
+                button.Content = new TextBlock
+                {
+                    Text = parts.Count > 0 ? string.Join(" · ", parts) : Loc.Get("GameSettings"),
+                    TextTrimming = TextTrimming.CharacterEllipsis,
+                    Foreground = (Brush)FindResource(parts.Count > 0 ? "Accent" : "TxtSecond")
+                };
+            }
+            ShowSummary();
+
+            void Save()
+            {
+                static int? Parse(string text) => int.TryParse(text.Trim(), out int v) ? v : null;
+                cfg.SetProfile(game, new GameProfile
+                {
+                    GpuProfile = cbGpu.SelectedIndex > 0 ? cbGpu.SelectedIndex : null,
+                    CpuTempLimit = Parse(txtCpu.Text),
+                    GpuTempLimit = Parse(txtGpu.Text)
+                });
+                // Sınırlanan veya geçersiz değer kutuda da görünsün
+                var now = cfg.ProfileOf(game);
+                txtCpu.Text = now?.CpuTempLimit?.ToString() ?? "";
+                txtGpu.Text = now?.GpuTempLimit?.ToString() ?? "";
+                _context.SaveConfig();
+                _context.ReloadConfig();
+                ShowSummary();
+            }
+            cbGpu.SelectionChanged += (s, e) => Save();
+            foreach (var box in new[] { txtCpu, txtGpu })
+            {
+                string before = box.Text;
+                box.GotKeyboardFocus += (s, e) => before = box.Text;
+                box.LostKeyboardFocus += (s, e) => { if (box.Text != before) Save(); };
+                box.KeyDown += (s, e) => { if (e.Key == System.Windows.Input.Key.Enter && box.Text != before) { Save(); before = box.Text; } };
+            }
+
+            var fields = new WrapPanel();
+            void Field(string label, UIElement input)
+            {
+                var item = new StackPanel { Margin = new Thickness(0, 0, 24, 8) };
+                item.Children.Add(new TextBlock { Text = label, Foreground = (Brush)FindResource("TxtSecond"), Margin = new Thickness(0, 0, 0, 5) });
+                item.Children.Add(input);
+                fields.Children.Add(item);
+            }
+            Field(Loc.Get("GameGpuProfile"), cbGpu);
+            Field(Loc.Format("GameCpuLimit", cfg.CpuTempLimit), txtCpu);
+            Field(Loc.Format("GameGpuLimit", cfg.GpuTempLimit), txtGpu);
+            ((FrameworkElement)txtCpu).HorizontalAlignment = System.Windows.HorizontalAlignment.Left;
+            ((FrameworkElement)txtGpu).HorizontalAlignment = System.Windows.HorizontalAlignment.Left;
+
+            var panel = new StackPanel { Margin = new Thickness(0, 14, 0, 0), Visibility = game == _openGame ? Visibility.Visible : Visibility.Collapsed };
+            panel.Children.Add(fields);
+            panel.Children.Add(new TextBlock
+            {
+                Text = Loc.Format("GameSettingsHint", cfg.TargetProfile), Foreground = (Brush)FindResource("TxtSecond"),
+                FontSize = 12, TextWrapping = TextWrapping.Wrap
+            });
+
+            button.Click += (s, e) =>
+            {
+                bool open = panel.Visibility != Visibility.Visible;
+                panel.Visibility = open ? Visibility.Visible : Visibility.Collapsed;
+                _openGame = open ? game : null;
+            };
+            toggle = button;
+            return panel;
         }
 
         private UIElement BuildAddRow()
@@ -250,10 +378,13 @@ namespace Warden
             grid.Children.Add(arrow);
 
             var cbPreset = new ComboBox { DisplayMemberPath = "Text", SelectedValuePath = "Value" };
+            cbPreset.Items.Add(new PresetComboBoxItem { Text = Loc.Get("GamePresetDefault"), Value = "" });
             foreach (var p in _host.SonarPresets.Where(x => x.virtualAudioDevice == "game"))
             {
                 cbPreset.Items.Add(new PresetComboBoxItem { Text = p.name, Value = p.id });
             }
+            cbPreset.SelectedIndex = 0;
+            cbPreset.IsEnabled = _context.Config.ModuleSonar;
             Grid.SetColumn(cbPreset, 2);
             grid.Children.Add(cbPreset);
 

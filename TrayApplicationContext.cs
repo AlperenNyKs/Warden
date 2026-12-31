@@ -517,6 +517,7 @@ namespace Warden
                 // Cihazları otomatik devre dışı bırakma ve sürekli denetimi başlat
                 StartDeviceEnforcement();
 
+                ApplyGameGpuProfile();
                 ApplyBenchmarkHotkey();
                 ApplyDeviceBattery();
                 if (!Network.IsRunning) NetworkTraceSession.StopOrphan();   // önceki çökmeden kalan ölçüm oturumu

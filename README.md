@@ -32,6 +32,12 @@ you played and how hot things got. Everything is modular: turn off what you don'
   *War Thunder*) get it assigned automatically. Your own presets win, existing rules are never overwritten, and a
   rule you delete is not re-added.
 
+### 🎯 Per-game settings
+- On the **Games** page each game can have its own MSI Afterburner profile and CPU / GPU temperature limits next to its
+  Sonar profile. Empty fields use the global setting.
+- The GPU profile is applied when the game starts and your default profile is applied again when it closes.
+- A limit set for a game warns you even if the global temperature alarm is off.
+
 ### 🎮 Game library
 - Finds installed games from **Steam, Epic, GOG, EA, Ubisoft Connect, Xbox and Riot** — on startup, in the background.
 - A notification lists new games, newly assigned profiles and games that were uninstalled; uninstalled games and their

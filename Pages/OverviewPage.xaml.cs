@@ -50,10 +50,11 @@ namespace Warden
         {
             _lastOverviewSnapshot = snapshot;
             var all = snapshot.AllSensors;
+            var game = _context.Config.ProfileOf(_context.ActiveGame);   // oyunun kendi sınırı varsa o geçerli
 
             // CPU
             var cpuTemp = snapshot.CpuTemperature;
-            SetGauge(ringCpu, txtOvCpuTemp, cpuTemp, _context.Config.CpuTempLimit);
+            SetGauge(ringCpu, txtOvCpuTemp, cpuTemp, game?.CpuTempLimit ?? _context.Config.CpuTempLimit);
             txtOvCpuName.Text = all.FirstOrDefault(x => x.Category == "CPU")?.HardwareName ?? "–";
             txtOvCpuLoad.Text = Loc.Format("OvLoad", FormatSensor(all, "CPU", SensorType.Load));
             txtOvCpuClock.Text = Loc.Format("OvClock", FormatSensor(all, "CPU", SensorType.Clock));
@@ -61,7 +62,7 @@ namespace Warden
 
             // GPU
             var gpu = snapshot.PrimaryGpu;
-            SetGauge(ringGpu, txtOvGpuTemp, gpu is { TemperatureCelsius: > 0 } ? gpu.TemperatureCelsius : null, _context.Config.GpuTempLimit);
+            SetGauge(ringGpu, txtOvGpuTemp, gpu is { TemperatureCelsius: > 0 } ? gpu.TemperatureCelsius : null, game?.GpuTempLimit ?? _context.Config.GpuTempLimit);
             txtOvGpuName.Text = gpu?.Name ?? (snapshot.HardwareReady ? Loc.Get("GpuNotFound") : Loc.Get("GpuDetecting"));
             txtOvGpuLoad.Text = Loc.Format("OvLoad", gpu != null ? $"%{gpu.UsagePercentage}" : "–");
             txtOvGpuClock.Text = Loc.Format("OvClock", gpu != null ? $"{Math.Round(gpu.CoreClockMhz)} MHz" : "–");

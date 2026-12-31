@@ -70,13 +70,15 @@ namespace Warden
         }
 
         /// <summary>
-        /// İzleyicinin takip edeceği oyunlar: Sonar kuralları + yalnızca özel profili olanlar.
-        /// İkinciler için varsayılan Sonar profili geçerlidir.
+        /// İzleyicinin takip edeceği oyunlar: kurallar + yalnızca özel profili olanlar.
+        /// Sonar profili seçilmemiş oyunda varsayılan Sonar profili geçerlidir.
         /// </summary>
         public Dictionary<string, string> WatchedGames()
         {
             var games = new Dictionary<string, string>(Rules, StringComparer.OrdinalIgnoreCase);
-            foreach (var game in GameProfiles.Keys) games.TryAdd(game, DefaultPresetId);
+            foreach (var game in GameProfiles.Keys) games.TryAdd(game, "");
+            foreach (var game in games.Keys.ToList())
+                if (string.IsNullOrEmpty(games[game])) games[game] = DefaultPresetId;
             return games;
         }
 
