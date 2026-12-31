@@ -34,6 +34,7 @@ namespace Warden
         private readonly List<NetworkSample> _history = new();
         private readonly List<PingIncident> _incidents = new();
         private PingSpikeTracker _spikes = new();
+        private PingIncident? _openIncident;   // bitince IncidentEnded ile bildirilecek
         private volatile PingPair? _latestPing;
         private volatile IPAddress? _gateway;
 
@@ -43,6 +44,8 @@ namespace Warden
 
         /// <summary>Her ölçümden sonra (arka plan thread'inden).</summary>
         public event Action? Updated;
+        /// <summary>Bir ping sıçraması bittiğinde (süresi ve nedeni kesinleşince), arka plan thread'inden.</summary>
+        public event Action<PingIncident>? IncidentEnded;
 
         public bool IsRunning => _cts != null;
         /// <summary>Ölçüm başlatılamadıysa nedeni.</summary>
@@ -159,6 +162,7 @@ namespace Warden
             var resolved = counts.Select(c => (App: _names.Resolve(c.Key), c.Value.Down, c.Value.Up)).ToList();
             var ping = Interlocked.Exchange(ref _latestPing, null);
 
+            PingIncident? ended = null;
             lock (_stateLock)
             {
                 foreach (var a in _apps.Values) a.Down = a.Up = 0;
@@ -185,8 +189,11 @@ namespace Warden
                 {
                     _incidents.Add(incident);
                     if (_incidents.Count > MaxIncidents) _incidents.RemoveAt(0);
+                    _openIncident = incident;
                 }
+                if (_openIncident is { Ongoing: false }) (ended, _openIncident) = (_openIncident, null);
             }
+            if (ended != null) IncidentEnded?.Invoke(ended);
         }
 
         private sealed class AppTotals

@@ -72,8 +72,9 @@ namespace Warden
         private System.Threading.Timer? _updateTimer;
         private UpdateInfo? _pendingUpdate;
         private Version? _lastNotifiedUpdate;
-        private bool _lastBalloonIsUpdate;
-        private bool _lastBalloonIsGameScan;
+        private Action? _balloonClick;   // son Windows bildirimine tıklanınca yapılacak iş
+        private readonly NotificationRouter _notifications = new();
+        private readonly NotificationCards _cards = new();
         private int _updateBusy;                      // kontrol/kurulum aynı anda iki kez çalışmasın
         private static readonly TimeSpan UpdateFirstCheckDelay = TimeSpan.FromMinutes(1);
         private static readonly TimeSpan UpdateCheckInterval = TimeSpan.FromHours(6);
@@ -137,22 +138,14 @@ namespace Warden
                 Visible = true
             };
             Network = new NetworkMonitorService(Log);
-            _battery = new BatteryTrayIcons(_app.Dispatcher, () => Config, Log);
+            Network.IncidentEnded += OnPingIncidentEnded;
+            _battery = new BatteryTrayIcons(_app.Dispatcher, () => Config, Log, text => Notify(NotifyKind.Battery, text, ToolTipIcon.Warning));
             _trayIcon.MouseClick += (s, e) =>
             {
                 if (e.Button == MouseButtons.Left)
                     ShowMainWindow();
             };
-            _trayIcon.BalloonTipClicked += (s, e) =>
-            {
-                if (_lastBalloonIsUpdate && _pendingUpdate != null)
-                    _ = ConfirmAndInstallUpdateAsync();
-                else if (_lastBalloonIsGameScan)
-                {
-                    ShowMainWindow();
-                    _mainWindow?.ShowProfilesPage();
-                }
-            };
+            _trayIcon.BalloonTipClicked += (s, e) => _balloonClick?.Invoke();
 
             // 2. Context Menu (metinler her açılışta seçili dile göre yenilenir)
             // Menü bir kez oluşturulur; dil değişince yalnızca metinler güncellenir (UpdateTrayMenu)
@@ -345,7 +338,7 @@ namespace Warden
             Benchmark.Start(label, game);
             UpdateTelemetryDemand();   // kayıt boyunca sensörler saniyede bir
             Log($"[Benchmark] Started: {label} ({game})");
-            ShowBalloon(3000, Loc.Format("BenchmarkStarted", label, "Ctrl+Shift+" + Config.BenchmarkHotkey), ToolTipIcon.Info);
+            Notify(NotifyKind.Benchmark, Loc.Format("BenchmarkStarted", label, "Ctrl+Shift+" + Config.BenchmarkHotkey));
             _app.Dispatcher.BeginInvoke(new Action(() => _mainWindow?.RefreshBenchmarks()));
         }
 
@@ -396,7 +389,7 @@ namespace Warden
                 text += "\n" + Loc.Get("BenchmarkTooShort");
 
             Log($"[Benchmark] Stopped: {run.Label}, {run.DurationSeconds:0}s, {run.Samples.Count} samples, {run.FrameTimesMs.Length} frames, exact={run.FrameTimesExact}");
-            ShowBalloon(8000, text, ToolTipIcon.Info);
+            Notify(NotifyKind.Benchmark, text);
             _app.Dispatcher.BeginInvoke(new Action(() => _mainWindow?.RefreshBenchmarks()));
         }
 
@@ -588,7 +581,7 @@ namespace Warden
                 string backup = _configPath + $".corrupt-{DateTime.Now:yyyyMMdd-HHmmss}";
                 try { File.Copy(_configPath, backup, overwrite: true); } catch { }
                 Log($"config.json is corrupt ({ex.Message}). Backup: {backup}. Loading defaults.");
-                ShowBalloon(4000, Loc.Get("ConfigCorrupt"), ToolTipIcon.Warning);
+                ShowNotification(Loc.Get("ConfigCorrupt"), ToolTipIcon.Warning, NotifyLevel.Important);
 
                 var fresh = new AppConfig();
                 fresh.Normalize();
@@ -828,15 +821,13 @@ namespace Warden
                 if (result.Added.Count > 0)    lines.Add(Loc.Format("AutoScanAdded", JoinNames(result.Added)));
                 if (result.Assigned.Count > 0) lines.Add(Loc.Format("AutoScanAssigned", JoinNames(result.Assigned)));
                 if (result.Removed.Count > 0)  lines.Add(Loc.Format("AutoScanRemoved", JoinNames(result.Removed)));
-                bool hasScanChanges = lines.Count > 0;
-
-                // Oyun diski dolmak üzereyse aynı bildirime eklenir (günde en fazla bir kez)
-                string? lowSpace = LowDiskSpaceWarning();
-                if (lowSpace != null) lines.Add(lowSpace);
-
                 if (lines.Count > 0)
-                    ShowBalloon(8000, string.Join("\n", lines), lowSpace != null ? ToolTipIcon.Warning : ToolTipIcon.Info,
-                                isGameScan: hasScanChanges);
+                    Notify(NotifyKind.GameScan, string.Join("\n", lines),
+                           onClick: () => { ShowMainWindow(); _mainWindow?.ShowProfilesPage(); });
+
+                // Oyun diski dolmak üzereyse (günde en fazla bir kez)
+                if (Config.IsNotifyOn(NotifyKind.LowDiskSpace) && LowDiskSpaceWarning() is string lowSpace)
+                    Notify(NotifyKind.LowDiskSpace, lowSpace, ToolTipIcon.Warning);
             }
             catch (Exception ex)
             {
@@ -939,7 +930,7 @@ namespace Warden
                     if (!manual && _lastNotifiedUpdate != result.Update.Version)
                     {
                         _lastNotifiedUpdate = result.Update.Version;
-                        ShowBalloon(10000, Loc.Format("UpdateBalloon", result.Update.Tag), ToolTipIcon.Info, isUpdate: true);
+                        Notify(NotifyKind.Update, Loc.Format("UpdateBalloon", result.Update.Tag), onClick: () => _ = ConfirmAndInstallUpdateAsync());
                     }
                 }
                 else if (result.Status == UpdateCheckStatus.UpToDate)
@@ -990,7 +981,7 @@ namespace Warden
                     _trayIcon.Visible = true;
                     _mainWindow?.ShowUpdateMessage(Loc.Get("UpdateCancelled"), busy: false);
                 });
-                ShowBalloon(5000, Loc.Get("UpdateCancelled"), ToolTipIcon.Warning);
+                ShowNotification(Loc.Get("UpdateCancelled"), ToolTipIcon.Warning, NotifyLevel.Normal);
                 Log($"[Update] Installer exit code {exitCode}");
             }
             catch (Exception ex)
@@ -1002,7 +993,7 @@ namespace Warden
                     _trayIcon.Visible = true;
                     _mainWindow?.ShowUpdateMessage(Loc.Format("UpdateFailed", reason), busy: false);
                 });
-                ShowBalloon(5000, Loc.Format("UpdateFailed", reason), ToolTipIcon.Error);
+                ShowNotification(Loc.Format("UpdateFailed", reason), ToolTipIcon.Error, NotifyLevel.Normal);
             }
             finally
             {
@@ -1069,19 +1060,46 @@ namespace Warden
         /// NotifyIcon bir WinForms nesnesidir ve thread-safe değildir; watcher/timer thread'lerinden
         /// gelen bildirimler UI thread'ine yönlendirilir.
         /// </summary>
-        private void ShowBalloon(int timeoutMs, string text, ToolTipIcon icon, bool isUpdate = false, bool isGameScan = false)
+        private void Notify(NotifyKind kind, string text, ToolTipIcon icon = ToolTipIcon.Info, Action? onClick = null)
+        {
+            if (_notifications.Route(kind, text, Config, ActiveGame != null, DateTime.UtcNow))
+                ShowNotification(text, icon, Config.LevelOf(kind), onClick);
+        }
+
+        /// <summary>Ayarlardan bağımsız gösterir (yapılandırma ve güncelleme hataları, oyun sonu özeti).</summary>
+        private void ShowNotification(string text, ToolTipIcon icon, NotifyLevel level, Action? onClick = null)
         {
             _app.Dispatcher.BeginInvoke(new Action(() =>
             {
                 try
                 {
-                    _lastBalloonIsUpdate = isUpdate;
-                    _lastBalloonIsGameScan = isGameScan;
+                    if (Config.NotifyStyle == NotifyStyle.Card)
+                    {
+                        _cards.Show(text, level, Config.NotifyCorner, onClick ?? ShowMainWindow);
+                        return;
+                    }
+                    _balloonClick = onClick;
                     if (_trayIcon.Visible)
-                        _trayIcon.ShowBalloonTip(timeoutMs, "Warden", text, icon);
+                        _trayIcon.ShowBalloonTip(5000, "Warden", text, icon);   // süreyi Windows kendi belirler
                 }
-                catch { }
+                catch (Exception ex) { Log($"[Notify] {ex.Message}"); }
             }));
+        }
+
+        /// <summary>Ayarlar sayfasındaki "Örnek göster".</summary>
+        public void ShowSampleNotification()
+            => ShowNotification(Loc.Get("NotifySample"), ToolTipIcon.Info, NotifyLevel.Normal);
+
+        private void OnPingIncidentEnded(PingIncident i)
+        {
+            string text = Loc.Format("NotifyPing", Math.Round(i.BaselineMs), i.PeakMs > 0 ? $"{i.PeakMs:0} ms" : Loc.Get("NetNoReply"));
+            text += "\n" + (i.Cause switch
+            {
+                PingCause.AppTraffic   => Loc.Format("NetCauseApp", i.Top.Count > 0 ? i.Top[0].Name : ""),
+                PingCause.LocalNetwork => Loc.Get("NotifyPingLocal"),
+                _                      => Loc.Get("NotifyPingUpstream")
+            });
+            Notify(NotifyKind.PingSpike, text, ToolTipIcon.Warning);
         }
 
         private void OnPresetChanged(string appName, string presetId, string presetName)
@@ -1091,7 +1109,7 @@ namespace Warden
             // Only show notification if we are switching to a game (not Desktop)
             if (appName != "Desktop")
             {
-                ShowBalloon(2000, Loc.Format("PresetSwitched", appName, presetName), ToolTipIcon.Info);
+                Notify(NotifyKind.PresetSwitched, Loc.Format("PresetSwitched", appName, presetName));
             }
 
             // Dispatch to UI thread
@@ -1196,7 +1214,7 @@ namespace Warden
             {
                 string msg = Loc.Format("TempAlarm", a.Source, Math.Round(a.Temperature), a.Limit);
                 Log($"[TempAlarm] {msg}");
-                ShowBalloon(8000, msg, ToolTipIcon.Warning);
+                Notify(NotifyKind.TempAlarm, msg, ToolTipIcon.Warning);
             }
         }
 
@@ -1217,6 +1235,7 @@ namespace Warden
             ApplyGameGpuProfile();
             _app.Dispatcher.BeginInvoke(new Action(() => _mainWindow?.OnGameSessionChanged()));
 
+            var endLines = new List<string>();   // özet + oyundayken bekletilen bildirimler tek kartta
             var summary = _sessionSummary.OnSessionChanged(game, DateTime.UtcNow);
             if (summary != null)
             {
@@ -1235,9 +1254,11 @@ namespace Warden
                 });
                 _app.Dispatcher.BeginInvoke(new Action(() => _mainWindow?.RefreshHistory()));
 
-                if (Config.SessionSummaryEnabled && Config.ModuleHardware)
-                    ShowBalloon(10000, text, ToolTipIcon.Info);
+                if (Config.SessionSummaryEnabled && Config.ModuleHardware) endLines.Add(text);
             }
+            if (game == null) endLines.AddRange(_notifications.TakeHeld());
+            if (endLines.Count > 0)
+                ShowNotification(string.Join("\n", endLines), ToolTipIcon.Info, Config.LevelOf(NotifyKind.SessionSummary));
             UpdateTelemetryDemand();   // oyun süresince sensörler özet ve geçmiş için çalışsın, bitince dursun
 
             if (!Config.AutoRecordGameSessions || !Config.ModuleHardware) return;
@@ -1333,7 +1354,7 @@ namespace Warden
                     ? $"[GPU Monitor] {game}: Afterburner profile {profile} applied."
                     : $"[GPU Monitor] Back to default Afterburner profile {profile}.");
                 if (wanted != null)
-                    ShowBalloon(2000, Loc.Format("GameGpuProfileApplied", GameDisplayName(game!), profile), ToolTipIcon.Info);
+                    Notify(NotifyKind.GpuProfile, Loc.Format("GameGpuProfileApplied", GameDisplayName(game!), profile));
             }
         }
 
@@ -1388,7 +1409,7 @@ namespace Warden
 
                 string msg = Loc.Format("GpuProfileApplied", Math.Round(gpu.CoreClockMhz), Config.TargetProfile);
                 Log($"[GPU Monitor] {msg}");
-                ShowBalloon(2000, msg, ToolTipIcon.Warning);
+                Notify(NotifyKind.GpuProfile, msg, ToolTipIcon.Warning);
             }
             else if (!_afterburnerMissingLogged)
             {
@@ -1405,13 +1426,13 @@ namespace Warden
         private void OnConnectionLost()
         {
             Log("SteelSeries GG bağlantısı kesildi.");
-            ShowBalloon(3000, Loc.Get("ConnLost"), ToolTipIcon.Warning);
+            Notify(NotifyKind.SonarConnection, Loc.Get("ConnLost"), ToolTipIcon.Warning);
         }
 
         private void OnConnectionRestored()
         {
             Log("SteelSeries GG bağlantısı yeniden kuruldu.");
-            ShowBalloon(2000, Loc.Get("ConnRestored"), ToolTipIcon.Info);
+            Notify(NotifyKind.SonarConnection, Loc.Get("ConnRestored"));
 
             // Bağlantı geri geldiğinde preset listesi boş kalmasın
             _app.Dispatcher.BeginInvoke(new Action(() => _mainWindow?.RefreshPresetsIfNeeded()));

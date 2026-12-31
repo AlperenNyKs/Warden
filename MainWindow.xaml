@@ -256,6 +256,26 @@
                                 </Button>
                             </Grid>
 
+                            <!-- Nav: Notify -->
+                            <Grid Margin="0,2">
+                                <Rectangle x:Name="rectNotifyActive" Width="3" Height="28" HorizontalAlignment="Left"
+                                           Fill="{StaticResource Accent}" RadiusX="2" RadiusY="2"
+                                           Visibility="Collapsed"/>
+                                <Button x:Name="btnNavNotify" Style="{StaticResource SidebarButton}" Click="BtnNavNotify_Click">
+                                    <StackPanel HorizontalAlignment="Center">
+                                        <Viewbox Width="20" Height="20" HorizontalAlignment="Center">
+                                            <Canvas Width="24" Height="24">
+                                                <Path Data="M6,17 V11 A6,6 0 0 1 18,11 V17 L20,19 H4 Z M10,22 H14" StrokeThickness="1.8" StrokeLineJoin="Round"
+                                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                                            </Canvas>
+                                        </Viewbox>
+                                        <TextBlock x:Name="lblNavNotify" Text="Bildirim" FontSize="10" Margin="0,4,0,0"
+                                                   HorizontalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
+
                             <!-- Nav: Status -->
                             <Grid Margin="0,2">
                                 <Rectangle x:Name="rectStatusActive" Width="3" Height="28" HorizontalAlignment="Left"
@@ -335,6 +355,7 @@
                         <local:GpuPage x:Name="pageGpuMonitor" Visibility="Collapsed"/>
                         <local:HistoryPage x:Name="pageHistory" Visibility="Collapsed"/>
                         <local:NetworkPage x:Name="pageNetwork" Visibility="Collapsed"/>
+                        <local:NotificationsPage x:Name="pageNotify" Visibility="Collapsed"/>
                         <local:BenchmarkPage x:Name="pageBenchmark" Visibility="Collapsed"/>
                         <local:StatusPage x:Name="pageStatus" Visibility="Collapsed"/>
                         <local:SettingsPage x:Name="pageSettings" Visibility="Collapsed"/>

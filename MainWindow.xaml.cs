@@ -37,7 +37,7 @@ namespace Warden
         private PageBase[] Pages => new PageBase[]
         {
             pageOverview, pageProfiles, pageDeviceManager, pageGpuMonitor, pageTelemetry,
-            pageHistory, pageBenchmark, pageNetwork, pageStatus, pageSettings
+            pageHistory, pageBenchmark, pageNetwork, pageNotify, pageStatus, pageSettings
         };
 
         // ── IPageHost ──────────────────────────────────────────────────
@@ -234,6 +234,7 @@ namespace Warden
         private void BtnNavHistory_Click(object sender, RoutedEventArgs e) => ShowPage("history");
         private void BtnNavBenchmark_Click(object sender, RoutedEventArgs e) => ShowPage("benchmark");
         private void BtnNavNetwork_Click(object sender, RoutedEventArgs e) => ShowPage("network");
+        private void BtnNavNotify_Click(object sender, RoutedEventArgs e) => ShowPage("notifications");
 
         private void BtnNavStatus_Click(object sender, RoutedEventArgs e)
             => ShowPage("status");
@@ -356,6 +357,7 @@ namespace Warden
             ("history",   btnNavHistory,   lblNavHistory),
             ("benchmark", btnNavBenchmark, lblNavBenchmark),
             ("network",   btnNavNetwork,   lblNavNetwork),
+            ("notifications", btnNavNotify, lblNavNotify),
             ("status",    btnNavStatus,    lblNavStatus),
         };
 
@@ -404,6 +406,7 @@ namespace Warden
                 ("history",   pageHistory,       rectHistoryActive,   btnNavHistory),
                 ("benchmark", pageBenchmark,     rectBenchmarkActive, btnNavBenchmark),
                 ("network",   pageNetwork,       rectNetworkActive,   btnNavNetwork),
+                ("notifications", pageNotify,    rectNotifyActive,    btnNavNotify),
                 ("status",    pageStatus,        rectStatusActive,    btnNavStatus),
                 ("settings",  pageSettings,      rectSettingsActive,  btnNavSettings),
             };
@@ -614,6 +617,7 @@ namespace Warden
             lblNavHistory.Text       = Loc.Get("NavShortHistory");
             lblNavBenchmark.Text     = Loc.Get("NavShortBenchmark");
             lblNavNetwork.Text       = Loc.Get("NavShortNetwork");
+            lblNavNotify.Text        = Loc.Get("NavShortNotify");
             lblNavSettings.Text      = Loc.Get("NavShortSettings");
             btnNavDevice.ToolTip     = Loc.Get("NavDeviceManager");
             btnNavGpu.ToolTip        = Loc.Get("NavGpuMonitor");
