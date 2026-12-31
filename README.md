@@ -137,7 +137,7 @@ setup is verified against the release's SHA256 digest before it runs. Your setti
 `%AppData%\Warden` are kept. Uninstalling also removes the "Warden" startup task.
 
 > **"Start with Windows" requires a protected install folder.** Warden is launched at logon with administrator
-> rights (Task Scheduler, `/rl highest`). If its folder is writable by standard users (e.g. `D:\Warden\bin\...`),
+> rights (Task Scheduler, `/rl highest`). If its folder is writable by standard users (e.g. `C:\Projeler\Warden\bin\...`),
 > any program could swap `Warden.exe` or a DLL and get admin rights, so Warden refuses to register the task there.
 > The installer puts it in Program Files, which is safe.
 
