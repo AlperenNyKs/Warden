@@ -95,7 +95,8 @@ dotnet run -c Release
    - Kapalı modül arka planda hiç çalışmaz: Sonar kapalıyken GG'ye bağlanılmaz, donanım izleme kapalıyken sensör sürücüsü yüklenmez. Sayfası menüde soluk görünür; açmak için sayfadaki **"Modülü aç"** butonunu kullanabilirsiniz.
    - Sonar kapalıyken de oyun takibi sürer: Panel'deki aktif oyun ve oyun açılınca otomatik CSV kaydı çalışmaya devam eder.
    - GPU profili saat hızını sensörlerden okuduğu için donanım izleme açık olmalıdır.
-   - Her modülün kendi ayarları kendi kartındadır (ör. oyun kontrol sıklığı ve oyun taraması Sonar kartında, sıcaklık alarmı Donanım izleme kartında); modül kapalıyken bu ayarlar gizlenir. Ayarlar anında kaydedilir, ayrı bir "Kaydet" butonu yoktur.
+   - Her modülün kendi ayarları kendi kartındadır (ör. oyun kontrol sıklığı ve oyun taraması Sonar kartında); modül kapalıyken bu ayarlar gizlenir. Ayarlar anında kaydedilir, ayrı bir "Kaydet" butonu yoktur.
+   - **Bildirimler sayfası:** her bildirimi ayrı ayrı açıp kapatabilir, önemini seçebilirsiniz. Oyundayken yalnızca "Önemli" olanlar gösterilir, kalanlar oyun bitince tek kartta gelir. Sıcaklık alarmı, sınırları ve oturum özeti de buradadır.
 
 11. **Kulaklık / fare pili (Ayarlar → Özellikler → Kulaklık / fare pili; varsayılan açık):**
    - Her kablosuz cihaz için tepside ayrı bir ikon açılır: kulaklık ya da fare simgesi pil seviyesine göre alttan dolar; üzerine gelince cihaz adı ve tam yüzde görünür. Değer dakikada bir doğrudan USB dongle'dan okunur, NGENUITY ya da ATK yazılımı gerekmez.

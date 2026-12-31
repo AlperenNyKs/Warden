@@ -101,6 +101,13 @@ you played and how hot things got. Everything is modular: turn off what you don'
 - **Compare:** tick runs to group them by label, see the values side by side with % differences against the oldest
   group, overlay FPS / temperature / power / clock over time, and export everything to CSV.
 
+### 🔔 Notifications
+- Every notification type has its own switch and importance (silent, normal, important).
+- While a game is running only important ones are shown; the rest wait and come as one summary when the game closes.
+  You can also drop them or show everything.
+- Shown as Warden's own cards in the corner you pick, or as Windows notifications.
+- New: low headset / mouse battery, and ping spikes with their likely cause.
+
 ### 🧩 Modular by design
 - Turn each module off in **Settings → Modules**. A module that is off does no background work at all: with Sonar off
   Warden never talks to GG, with hardware monitoring off the sensor driver is never loaded.

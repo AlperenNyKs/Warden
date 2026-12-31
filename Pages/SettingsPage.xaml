@@ -157,62 +157,6 @@
                             <CheckBox x:Name="chkModuleHardware" Grid.Column="2" VerticalAlignment="Top" Margin="0,6,0,0"
                                       Checked="Setting_Changed" Unchecked="Setting_Changed"/>
                         </Grid>
-                        <!-- Modül kapalıyken alt ayarlar gizlenir -->
-                        <StackPanel Margin="48,16,0,0"
-                                    Visibility="{Binding IsChecked, ElementName=chkModuleHardware, Converter={StaticResource BoolToVis}}">
-                            <Border BorderBrush="{StaticResource Border}" BorderThickness="0" Padding="0" Margin="0">
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="Auto"/>
-                                    </Grid.ColumnDefinitions>
-                                    <StackPanel VerticalAlignment="Center">
-                                        <TextBlock x:Name="lblTempAlarm" Text=""
-                                                   Foreground="{StaticResource TxtPrimary}" FontWeight="SemiBold" TextWrapping="Wrap"/>
-                                            <TextBlock x:Name="lblTempAlarmDesc" Text=""
-                                                       Foreground="{StaticResource TxtSecond}" FontSize="11" TextWrapping="Wrap" Margin="0,2,16,0"/>
-                                    </StackPanel>
-                                    <CheckBox x:Name="chkTempAlarm" Grid.Column="1" VerticalAlignment="Center"
-                                              Checked="Setting_Changed" Unchecked="Setting_Changed"/>
-                                </Grid>
-                            </Border>
-                            <!-- Sınırlar yalnızca alarm açıkken -->
-                            <Grid Margin="0,10,0,0"
-                                  Visibility="{Binding IsChecked, ElementName=chkTempAlarm, Converter={StaticResource BoolToVis}}">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="80"/>
-                                    <ColumnDefinition Width="28"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="80"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-                                <TextBlock x:Name="lblCpuTempLimit" Text="" Foreground="{StaticResource TxtSecond}"
-                                           VerticalAlignment="Center" Margin="0,0,10,0"/>
-                                <TextBox x:Name="txtCpuTempLimit" Grid.Column="1"
-                                         HorizontalContentAlignment="Center" LostFocus="TxtTempLimit_LostFocus"/>
-                                <TextBlock x:Name="lblGpuTempLimit" Grid.Column="3" Text="" Foreground="{StaticResource TxtSecond}"
-                                           VerticalAlignment="Center" Margin="0,0,10,0"/>
-                                <TextBox x:Name="txtGpuTempLimit" Grid.Column="4"
-                                         HorizontalContentAlignment="Center" LostFocus="TxtTempLimit_LostFocus"/>
-                            </Grid>
-                            <Border BorderBrush="{StaticResource Border}" BorderThickness="0,1,0,0" Padding="0,12,0,0" Margin="0,12,0,0">
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="Auto"/>
-                                    </Grid.ColumnDefinitions>
-                                    <StackPanel VerticalAlignment="Center">
-                                        <TextBlock x:Name="lblSessionSummary" Text=""
-                                                   Foreground="{StaticResource TxtPrimary}" FontWeight="SemiBold" TextWrapping="Wrap"/>
-                                        <TextBlock x:Name="lblSessionSummaryDesc" Text=""
-                                                   Foreground="{StaticResource TxtSecond}" FontSize="11" TextWrapping="Wrap" Margin="0,2,16,0"/>
-                                    </StackPanel>
-                                    <CheckBox x:Name="chkSessionSummary" Grid.Column="1" VerticalAlignment="Center"
-                                              Checked="Setting_Changed" Unchecked="Setting_Changed"/>
-                                </Grid>
-                            </Border>
-                        </StackPanel>
                     </StackPanel>
                 </Border>
 

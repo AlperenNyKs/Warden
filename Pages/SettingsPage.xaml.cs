@@ -38,10 +38,6 @@ namespace Warden
             txtBatteryCriticalPercent.Text = _context.Config.BatteryCriticalPercent.ToString();
             UpdateBatteryColorSwatches();
             PopulateBenchmarkSettings();
-            chkTempAlarm.IsChecked = _context.Config.TempAlarmEnabled;
-            chkSessionSummary.IsChecked = _context.Config.SessionSummaryEnabled;
-            txtCpuTempLimit.Text = _context.Config.CpuTempLimit.ToString();
-            txtGpuTempLimit.Text = _context.Config.GpuTempLimit.ToString();
 
             foreach (ComboBoxItem item in cbLanguage.Items)
             {
@@ -167,9 +163,6 @@ namespace Warden
             ApplyBatteryPercentsFromUi();
             if (cbBenchmarkHotkey.SelectedItem is ComboBoxItem hk) _context.Config.BenchmarkHotkey = (string)hk.Tag;
             if (cbBenchmarkWarmup.SelectedItem is ComboBoxItem wu) _context.Config.BenchmarkWarmupSeconds = (int)wu.Tag;
-            _context.Config.TempAlarmEnabled = chkTempAlarm.IsChecked == true;
-            _context.Config.SessionSummaryEnabled = chkSessionSummary.IsChecked == true;
-            ApplyTempLimitsFromUi();
 
             if (cbLanguage.SelectedItem is ComboBoxItem langItem)
                 _context.Config.Language = langItem.Tag?.ToString() ?? "TR";
@@ -237,22 +230,6 @@ namespace Warden
         }
 
         internal void SetStartupChecked(bool isChecked) => chkStartup.IsChecked = isChecked;
-
-        // ══════════════════════════════════════════════════════════════
-        //  Temperature alarm settings
-        // ══════════════════════════════════════════════════════════════
-        private void ApplyTempLimitsFromUi()
-        {
-            static int Parse(string text, int fallback)
-                => int.TryParse(text, out int v) ? Math.Clamp(v, AppConfig.MinTempLimit, AppConfig.MaxTempLimit) : fallback;
-
-            _context.Config.CpuTempLimit = Parse(txtCpuTempLimit.Text, _context.Config.CpuTempLimit);
-            _context.Config.GpuTempLimit = Parse(txtGpuTempLimit.Text, _context.Config.GpuTempLimit);
-            txtCpuTempLimit.Text = _context.Config.CpuTempLimit.ToString();
-            txtGpuTempLimit.Text = _context.Config.GpuTempLimit.ToString();
-        }
-
-        private void TxtTempLimit_LostFocus(object sender, RoutedEventArgs e) => AutoSaveSettings();
 
         // ══════════════════════════════════════════════════════════════
         //  Device battery icon settings
@@ -428,12 +405,6 @@ namespace Warden
             lblScanInterval.Text            = Loc.Get("ScanInterval");
             lblScanIntervalDesc.Text        = Loc.Get("ScanIntervalDesc");
             lblAutoSaveHint.Text            = Loc.Get("AutoSaveHint");
-            lblTempAlarm.Text               = Loc.Get("TempAlarmTitle");
-            lblTempAlarmDesc.Text           = Loc.Get("TempAlarmDesc");
-            lblSessionSummary.Text          = Loc.Get("SessionSummary");
-            lblSessionSummaryDesc.Text      = Loc.Get("SessionSummaryDesc");
-            lblCpuTempLimit.Text            = Loc.Get("CpuTempLimit");
-            lblGpuTempLimit.Text            = Loc.Get("GpuTempLimit");
             lblUpdatesSection.Text          = Loc.Get("UpdatesSection");
             lblUpdateAutoCheck.Text         = Loc.Get("UpdateAutoCheck");
             lblUpdateAutoCheckDesc.Text     = Loc.Get("UpdateAutoCheckDesc");

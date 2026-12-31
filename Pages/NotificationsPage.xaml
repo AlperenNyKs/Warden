@@ -1,0 +1,27 @@
+<local:PageBase x:Class="Warden.NotificationsPage"
+                xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:local="clr-namespace:Warden">
+    <DockPanel>
+        <Grid DockPanel.Dock="Top" Margin="0,0,0,16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <TextBlock x:Name="lblNotifyHeader" Foreground="{StaticResource TxtPrimary}"
+                           FontSize="24" FontWeight="Bold" FontFamily="{StaticResource DisplayFont}"/>
+                <TextBlock x:Name="lblNotifyDesc" Foreground="{StaticResource TxtSecond}" FontSize="12" Margin="0,4,0,0"/>
+            </StackPanel>
+            <Button x:Name="btnNotifySample" Grid.Column="1" Style="{StaticResource FlatButton}" Padding="16,9"
+                    VerticalAlignment="Center" Click="BtnNotifySample_Click">
+                <TextBlock x:Name="lblNotifySample"/>
+            </Button>
+        </Grid>
+
+        <!-- Satırlar koddan doldurulur: her bildirim türü için aç/kapa ve önem -->
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel x:Name="pnlNotify" Margin="0,0,8,8"/>
+        </ScrollViewer>
+    </DockPanel>
+</local:PageBase>
