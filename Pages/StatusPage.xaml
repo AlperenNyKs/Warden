@@ -12,7 +12,7 @@
         <StackPanel Margin="0,0,0,16">
             <TextBlock x:Name="lblStatusHeader" Text="Sistem Durumu"
                        Foreground="{StaticResource TxtPrimary}"
-                       FontSize="24" FontWeight="Bold" FontFamily="{StaticResource DisplayFont}"/>
+                       FontSize="26" FontWeight="Bold" FontFamily="{StaticResource DisplayFont}"/>
             <TextBlock x:Name="lblStatusDesc"
                        Text="Warden'ın ihtiyaç duyduğu programlar ve sürücüler. Eksik olan özellikler çalışmaz."
                        Foreground="{StaticResource TxtSecond}" TextWrapping="Wrap"
@@ -20,10 +20,10 @@
         </StackPanel>
 
         <Border Grid.Row="1" Background="{StaticResource BgCard}"
-                CornerRadius="10" Padding="20"
+                CornerRadius="8" Padding="20"
                 BorderBrush="{StaticResource Border}" BorderThickness="1">
             <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                <StackPanel x:Name="spStatusChecks"/>
+                <StackPanel x:Name="spStatusChecks" Margin="0,0,12,0"/>
             </ScrollViewer>
         </Border>
 

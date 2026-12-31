@@ -9,7 +9,7 @@
                 <StackPanel Margin="0,0,0,16">
                     <TextBlock x:Name="lblTelemetryHeader" Text="Sistem Telemetrisi"
                                Foreground="{StaticResource TxtPrimary}"
-                               FontSize="24" FontWeight="Bold" FontFamily="{StaticResource DisplayFont}"/>
+                               FontSize="26" FontWeight="Bold" FontFamily="{StaticResource DisplayFont}"/>
                     <TextBlock x:Name="lblTelemetryDesc"
                                Text="Canlı sıcaklıklar, saat hızları, güç tüketimleri ve kullanım oranları."
                                Foreground="{StaticResource TxtSecond}"
@@ -18,7 +18,7 @@
 
                 <!-- 0. PawnIO uyarısı: LibreHardwareMonitor 0.9.6+ CPU/MSR sensörleri için PawnIO sürücüsü ister -->
                 <Border x:Name="pnlPawnIoHint" Background="{StaticResource AccentRedDim}"
-                        CornerRadius="10" Padding="16,12" Margin="0,0,0,14"
+                        CornerRadius="8" Padding="16,12" Margin="0,0,0,14"
                         BorderBrush="{StaticResource AccentRed}" BorderThickness="1"
                         Visibility="Collapsed">
                     <TextBlock TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource TxtPrimary}">
@@ -31,7 +31,7 @@
 
                 <!-- Oturum kaydı (CSV) -->
                 <Border Background="{StaticResource BgCard}"
-                        CornerRadius="10" Padding="16,12" Margin="0,0,0,14"
+                        CornerRadius="8" Padding="16,12" Margin="0,0,0,14"
                         BorderBrush="{StaticResource BorderLight}" BorderThickness="1">
                     <Grid>
                         <Grid.ColumnDefinitions>
@@ -51,7 +51,7 @@
                             <CheckBox x:Name="chkAutoRecord" Margin="0,8,0,0"
                                       Checked="ChkAutoRecord_Changed" Unchecked="ChkAutoRecord_Changed">
                                 <TextBlock x:Name="lblAutoRecord" Text="Kurallı bir oyun açılınca otomatik kaydet"
-                                           Foreground="{StaticResource TxtSecond}" FontSize="11"
+                                           Foreground="{StaticResource TxtSecond}" FontSize="12"
                                            TextWrapping="Wrap"/>
                             </CheckBox>
                         </StackPanel>
@@ -70,14 +70,14 @@
 
                 <!-- 1. ⭐ FAVORİLER (Pinned Quick Cards) -->
                 <Border x:Name="pnlFavoritesContainer" Background="{StaticResource BgCard}"
-                        CornerRadius="10" Padding="16,14" Margin="0,0,0,14"
+                        CornerRadius="8" Padding="16,14" Margin="0,0,0,14"
                         BorderBrush="{StaticResource BorderLight}" BorderThickness="1"
                         Visibility="Collapsed">
                     <StackPanel>
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
                             <TextBlock Text="⭐" FontSize="13" Margin="0,0,6,0" VerticalAlignment="Center"/>
                             <TextBlock x:Name="lblFavoritesTitle" Text="FAVORİLER / HIZLI BAKIŞ"
-                                       Foreground="{StaticResource Accent}" FontWeight="Bold" FontSize="11"
+                                       Foreground="{StaticResource TxtPrimary}" FontWeight="SemiBold" FontSize="15"
                                        VerticalAlignment="Center"/>
                         </StackPanel>
                         <WrapPanel x:Name="wpFavorites"/>
@@ -86,7 +86,7 @@
 
                 <!-- 2. 📈 CANLI GRAFİK (Son 60 Saniye) -->
                 <Border Background="{StaticResource BgCard}"
-                        CornerRadius="10" Padding="16,14" Margin="0,0,0,14"
+                        CornerRadius="8" Padding="16,14" Margin="0,0,0,14"
                         BorderBrush="{StaticResource BorderLight}" BorderThickness="1">
                     <StackPanel>
                         <!-- Graph Header / Legend -->
@@ -96,8 +96,8 @@
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
                             <TextBlock x:Name="lblLiveGraphTitle" Text="CANLI SENSÖR GRAFİĞİ (SON 60 SANİYE)"
-                                       Foreground="{StaticResource TxtSecond}"
-                                       FontWeight="Bold" FontSize="11" VerticalAlignment="Center"/>
+                                       Foreground="{StaticResource TxtPrimary}"
+                                       FontWeight="SemiBold" FontSize="15" VerticalAlignment="Center"/>
                             
                             <WrapPanel x:Name="wpGraphLegend" Grid.Column="1" HorizontalAlignment="Right"/>
                         </Grid>
@@ -105,11 +105,11 @@
                         <!-- Hint if no graph items -->
                         <TextBlock x:Name="txtNoGraphHint"
                                    Text="Grafikte çizilmesini istediğiniz değerlerin yanındaki 📈 butonuna tıklayın."
-                                   Foreground="{StaticResource TxtMuted}" FontSize="11" Margin="0,0,0,8"
+                                   Foreground="{StaticResource TxtMuted}" FontSize="12" Margin="0,0,0,8"
                                    HorizontalAlignment="Center" Visibility="Collapsed"/>
 
                         <!-- Graph Canvas Area -->
-                        <Border Background="#07070A" CornerRadius="8" BorderBrush="{StaticResource Border}"
+                        <Border Background="{StaticResource BgInput}" CornerRadius="8" BorderBrush="{StaticResource Border}"
                                 BorderThickness="1" Height="150" ClipToBounds="True">
                             <Grid>
                                 <Canvas x:Name="cvsChartGrid" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
@@ -120,11 +120,11 @@
 
                         <!-- Time Axis Labels -->
                         <Grid Margin="4,6,4,0">
-                            <TextBlock Text="-60s" Foreground="{StaticResource TxtMuted}" FontSize="9" HorizontalAlignment="Left"/>
-                            <TextBlock Text="-45s" Foreground="{StaticResource TxtMuted}" FontSize="9" HorizontalAlignment="Left" Margin="100,0,0,0"/>
-                            <TextBlock Text="-30s" Foreground="{StaticResource TxtMuted}" FontSize="9" HorizontalAlignment="Center"/>
-                            <TextBlock Text="-15s" Foreground="{StaticResource TxtMuted}" FontSize="9" HorizontalAlignment="Right" Margin="0,0,100,0"/>
-                            <TextBlock x:Name="lblGraphNow" Text="Şimdi" Foreground="{StaticResource Accent}" FontSize="9" FontWeight="Bold" HorizontalAlignment="Right"/>
+                            <TextBlock Text="-60s" Foreground="{StaticResource TxtMuted}" FontSize="12" HorizontalAlignment="Left"/>
+                            <TextBlock Text="-45s" Foreground="{StaticResource TxtMuted}" FontSize="12" HorizontalAlignment="Left" Margin="100,0,0,0"/>
+                            <TextBlock Text="-30s" Foreground="{StaticResource TxtMuted}" FontSize="12" HorizontalAlignment="Center"/>
+                            <TextBlock Text="-15s" Foreground="{StaticResource TxtMuted}" FontSize="12" HorizontalAlignment="Right" Margin="0,0,100,0"/>
+                            <TextBlock x:Name="lblGraphNow" Text="Şimdi" Foreground="{StaticResource Accent}" FontSize="12" FontWeight="Bold" HorizontalAlignment="Right"/>
                         </Grid>
                     </StackPanel>
                 </Border>

@@ -12,7 +12,7 @@
         <StackPanel Margin="0,0,0,16">
             <TextBlock x:Name="lblGpuMonitorHeader" Text="GPU Monitör &amp; Otomatik Profil"
                        Foreground="{StaticResource TxtPrimary}"
-                       FontSize="24" FontWeight="Bold" FontFamily="{StaticResource DisplayFont}"/>
+                       FontSize="26" FontWeight="Bold" FontFamily="{StaticResource DisplayFont}"/>
             <TextBlock x:Name="lblGpuMonitorDesc" Text="Ekran kartı frekansını izler ve belirlenen limit aşıldığında Afterburner profilini tetikler."
                        Foreground="{StaticResource TxtSecond}"
                        FontSize="12" Margin="0,4,0,0"/>
@@ -30,13 +30,13 @@
             </Grid.ColumnDefinitions>
 
             <!-- Core Clock Card -->
-            <Border Background="{StaticResource BgCard}" CornerRadius="10"
+            <Border Background="{StaticResource BgCard}" CornerRadius="8"
                     Padding="18,14" Margin="0,0,8,0"
                     BorderBrush="{StaticResource Border}" BorderThickness="1">
                 <StackPanel>
                     <TextBlock x:Name="lblGpuCoreClock" Text="ÇEKİRDEK HIZI"
                                Foreground="{StaticResource TxtSecond}"
-                               FontSize="10" FontWeight="Bold"/>
+                               FontSize="12" FontWeight="Bold"/>
                     <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
                         <TextBlock x:Name="txtGpuClock" Text="0"
                                    Foreground="{StaticResource Accent}"
@@ -50,12 +50,12 @@
 
             <!-- Temperature Card -->
             <Border Grid.Column="1" Background="{StaticResource BgCard}"
-                    CornerRadius="10" Padding="18,14" Margin="4,0,4,0"
+                    CornerRadius="8" Padding="18,14" Margin="4,0,4,0"
                     BorderBrush="{StaticResource Border}" BorderThickness="1">
                 <StackPanel>
                     <TextBlock x:Name="lblGpuTemperature" Text="SICAKLIK"
                                Foreground="{StaticResource TxtSecond}"
-                               FontSize="10" FontWeight="Bold"/>
+                               FontSize="12" FontWeight="Bold"/>
                     <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
                         <TextBlock x:Name="txtGpuTemp" Text="0"
                                    Foreground="{StaticResource TxtPrimary}"
@@ -69,12 +69,12 @@
 
             <!-- Usage Card -->
             <Border Grid.Column="2" Background="{StaticResource BgCard}"
-                    CornerRadius="10" Padding="18,14" Margin="8,0,0,0"
+                    CornerRadius="8" Padding="18,14" Margin="8,0,0,0"
                     BorderBrush="{StaticResource Border}" BorderThickness="1">
                 <StackPanel>
                     <TextBlock x:Name="lblGpuUsage" Text="KULLANIM"
                                Foreground="{StaticResource TxtSecond}"
-                               FontSize="10" FontWeight="Bold"/>
+                               FontSize="12" FontWeight="Bold"/>
                     <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
                         <TextBlock x:Name="txtGpuUsage" Text="0"
                                    Foreground="{StaticResource TxtPrimary}"
@@ -88,13 +88,13 @@
         </Grid>
 
         <!-- Afterburner Config Card -->
-        <Border Grid.Row="2" Background="{StaticResource BgCard}"
-                CornerRadius="10" Padding="20"
+        <Border Grid.Row="2" VerticalAlignment="Top" Background="{StaticResource BgCard}"
+                CornerRadius="8" Padding="20"
                 BorderBrush="{StaticResource Border}" BorderThickness="1">
             <StackPanel>
                 <TextBlock x:Name="lblGpuSettingsHeader" Text="MSI AFTERBURNER TETİKLEYİCİ"
-                           Foreground="{StaticResource TxtSecond}"
-                           FontSize="10" FontWeight="Bold" Margin="0,0,0,16"/>
+                           Foreground="{StaticResource TxtPrimary}"
+                           FontSize="15" FontWeight="SemiBold" Margin="0,0,0,16"/>
 
                 <Grid Margin="0,0,0,16">
                     <Grid.ColumnDefinitions>
@@ -105,7 +105,7 @@
                         <TextBlock x:Name="lblGpuLimitTitle" Text="Maksimum Saat Hızı Sınırı (MHz)"
                                    Foreground="{StaticResource TxtPrimary}"/>
                         <TextBlock x:Name="lblGpuLimitDesc" Text="Frekans bu sınırı aşarsa hedef profil otomatik uygulanır."
-                                   Foreground="{StaticResource TxtSecond}" FontSize="11"/>
+                                   Foreground="{StaticResource TxtSecond}" FontSize="12"/>
                     </StackPanel>
                     <TextBox x:Name="txtTargetMhz" Grid.Column="1" Text="1550"
                              HorizontalContentAlignment="Center"
@@ -121,7 +121,7 @@
                         <TextBlock x:Name="lblGpuProfileTitle" Text="Uygulanacak Profil Numarası"
                                    Foreground="{StaticResource TxtPrimary}"/>
                         <TextBlock x:Name="lblGpuProfileDesc" Text="MSI Afterburner profil yuvası (1-5)"
-                                   Foreground="{StaticResource TxtSecond}" FontSize="11"/>
+                                   Foreground="{StaticResource TxtSecond}" FontSize="12"/>
                     </StackPanel>
                     <ComboBox x:Name="cbTargetProfile" Grid.Column="1"
                               SelectionChanged="GpuSetting_Changed">
@@ -142,7 +142,7 @@
                         <TextBlock x:Name="lblGpuCooldownTitle" Text="Bekleme Süresi (Saniye)"
                                    Foreground="{StaticResource TxtPrimary}"/>
                         <TextBlock x:Name="lblGpuCooldownDesc" Text="Profil yeniden uygulanmadan önceki bekleme süresi."
-                                   Foreground="{StaticResource TxtSecond}" FontSize="11"/>
+                                   Foreground="{StaticResource TxtSecond}" FontSize="12"/>
                     </StackPanel>
                     <ComboBox x:Name="cbCooldown" Grid.Column="1"
                               SelectionChanged="GpuSetting_Changed">

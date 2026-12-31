@@ -49,7 +49,7 @@ namespace Warden
             var options = new WrapPanel();
             void Option<T>(string label, string keyPrefix, T current, Action<T> set) where T : struct, Enum
             {
-                var item = new StackPanel { Margin = new Thickness(0, 0, 20, 0) };
+                var item = new StackPanel { Margin = new Thickness(0, 0, 20, 8) };
                 item.Children.Add(Text(Loc.Get(label), "TxtSecond", 12, new Thickness(0, 0, 0, 6)));
                 item.Children.Add(Choice(keyPrefix, current, 230, v => { set(v); Save(); }));
                 options.Children.Add(item);
@@ -61,7 +61,7 @@ namespace Warden
             var top = new StackPanel();
             top.Children.Add(options);
             top.Children.Add(Text(Loc.Get(cfg.NotifyStyle == NotifyStyle.Card ? "NotifyCardHint" : "NotifyWindowsHint"),
-                                  "TxtSecond", 12, new Thickness(0, 10, 0, 0)));
+                                  "TxtSecond", 12, new Thickness(0, 4, 0, 0)));
             pnlNotify.Children.Add(Card(top));
 
             foreach (var (group, kinds) in Groups)
@@ -183,7 +183,7 @@ namespace Warden
         private Border Card(UIElement child) => new()
         {
             Background = (Brush)FindResource("BgCard"), BorderBrush = (Brush)FindResource("Border"), BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(10), Padding = new Thickness(18, 14, 18, 14), Margin = new Thickness(0, 0, 0, 12), Child = child
+            CornerRadius = new CornerRadius(8), Padding = new Thickness(18, 14, 18, 14), Margin = new Thickness(0, 0, 0, 12), Child = child
         };
 
         private TextBlock Text(string text, string brush, double size, Thickness margin, FontWeight? weight = null) => new()

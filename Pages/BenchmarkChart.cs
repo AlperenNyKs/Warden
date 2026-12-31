@@ -75,14 +75,14 @@ namespace Warden
             {
                 double v = _minV + (_maxV - _minV) * i / 3, y = Y(v);
                 _cvs.Children.Add(new System.Windows.Shapes.Line { X1 = _left, X2 = _left + _width, Y1 = y, Y2 = y, Stroke = Res("Border"), StrokeThickness = 1 });
-                var label = new TextBlock { Text = FormatV(v), Foreground = Res("TxtMuted"), FontSize = 10 };
+                var label = new TextBlock { Text = FormatV(v), Foreground = Res("TxtMuted"), FontSize = 11 };
                 Canvas.SetLeft(label, 4);
                 Canvas.SetTop(label, y - 7);
                 _cvs.Children.Add(label);
             }
             foreach (double t in new[] { 0, _maxT / 2, _maxT })
             {
-                var label = new TextBlock { Text = FormatT(t), Foreground = Res("TxtMuted"), FontSize = 10 };
+                var label = new TextBlock { Text = FormatT(t), Foreground = Res("TxtMuted"), FontSize = 11 };
                 Canvas.SetLeft(label, X(t) - 12);
                 Canvas.SetTop(label, _top + _height + 4);
                 _cvs.Children.Add(label);
@@ -103,7 +103,7 @@ namespace Warden
             {
                 double top = Math.Max(y - 7, lastY + 14);
                 lastY = top;
-                var label = new TextBlock { Text = text, Foreground = Res("TxtSecond"), FontSize = 10.5, MaxWidth = PadRight - 10, TextTrimming = TextTrimming.CharacterEllipsis };
+                var label = new TextBlock { Text = text, Foreground = Res("TxtSecond"), FontSize = 11.5, MaxWidth = PadRight - 10, TextTrimming = TextTrimming.CharacterEllipsis };
                 Canvas.SetLeft(label, _left + _width + 8);
                 Canvas.SetTop(label, top);
                 _cvs.Children.Add(label);
@@ -122,7 +122,7 @@ namespace Warden
             _hover.Children.Add(new System.Windows.Shapes.Line { X1 = x, X2 = x, Y1 = _top, Y2 = _top + _height, Stroke = Res("TxtMuted"), StrokeThickness = 1 });
 
             var tip = new StackPanel();
-            tip.Children.Add(new TextBlock { Text = FormatT(t), Foreground = Res("TxtSecond"), FontSize = 10.5, Margin = new Thickness(0, 0, 0, 3) });
+            tip.Children.Add(new TextBlock { Text = FormatT(t), Foreground = Res("TxtSecond"), FontSize = 11.5, Margin = new Thickness(0, 0, 0, 3) });
             foreach (var (label, points, color) in _series)
             {
                 if (points.Count == 0) continue;

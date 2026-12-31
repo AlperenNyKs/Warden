@@ -209,14 +209,14 @@ namespace Warden
             foreach (double v in new[] { min, (min + max) / 2, max })
             {
                 c.Children.Add(new Line { X1 = PadLeft, X2 = PadLeft + PlotWidth(c), Y1 = Y(v), Y2 = Y(v), Stroke = Res("Border"), StrokeThickness = 1 });
-                var l = new TextBlock { Text = $"{v:0}{unit}", Foreground = Res("TxtMuted"), FontSize = 10 };
+                var l = new TextBlock { Text = $"{v:0}{unit}", Foreground = Res("TxtMuted"), FontSize = 11 };
                 Canvas.SetLeft(l, 2);
                 Canvas.SetTop(l, Y(v) - 7);
                 c.Children.Add(l);
             }
             foreach (double t in new[] { 0, _duration / 2, _duration })
             {
-                var l = new TextBlock { Text = $"{(int)t / 60}:{(int)t % 60:00}", Foreground = Res("TxtMuted"), FontSize = 10 };
+                var l = new TextBlock { Text = $"{(int)t / 60}:{(int)t % 60:00}", Foreground = Res("TxtMuted"), FontSize = 11 };
                 Canvas.SetLeft(l, X(c, t) - 12);
                 Canvas.SetTop(l, top + h + 3);
                 c.Children.Add(l);
@@ -255,7 +255,7 @@ namespace Warden
                     Child = new TextBlock
                     {
                         Text = r.Included ? $"{i + 1}. {r.Label}" : Loc.Get("LapExcluded"),
-                        Foreground = Res(r.Included ? "TxtPrimary" : "TxtMuted"), FontSize = 10.5,
+                        Foreground = Res(r.Included ? "TxtPrimary" : "TxtMuted"), FontSize = 11.5,
                         TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(6, 2, 6, 0)
                     }
                 };

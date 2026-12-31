@@ -17,7 +17,7 @@ namespace Warden
         internal override void OnShown() => RenderNetwork();
 
         private const int NetworkMaxApps = 20;
-        private static readonly string NetDownColor = "#38BDF8";
+        private static readonly string NetDownColor = "#5CC8FF";
         private IReadOnlyList<NetworkSample> _netHistory = Array.Empty<NetworkSample>();
         private double? _netHoverX;
 

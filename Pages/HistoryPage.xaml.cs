@@ -121,7 +121,7 @@ namespace Warden
                                       TrayApplicationContext.FormatBytes(d.FreeBytes),
                                       TrayApplicationContext.FormatBytes(d.TotalBytes), Math.Round(d.FreeRatio * 100)),
                     Foreground = (Brush)FindResource(d.IsLow ? "AccentRed" : "TxtSecond"),
-                    FontSize = 11.5,
+                    FontSize = 12.5,
                     Margin = new Thickness(0, 4, 0, 0)
                 });
             }

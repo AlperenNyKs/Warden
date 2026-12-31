@@ -11,7 +11,7 @@
         <StackPanel Margin="0,0,0,16">
             <TextBlock x:Name="lblBenchmarkHeader" Text="Benchmark"
                        Foreground="{StaticResource TxtPrimary}"
-                       FontSize="24" FontWeight="Bold" FontFamily="{StaticResource DisplayFont}"/>
+                       FontSize="26" FontWeight="Bold" FontFamily="{StaticResource DisplayFont}"/>
             <TextBlock x:Name="lblBenchmarkDesc" Text=""
                        Foreground="{StaticResource TxtSecond}" TextWrapping="Wrap"
                        FontSize="12" Margin="0,4,0,0"/>
@@ -21,7 +21,7 @@
             <StackPanel Margin="0,0,8,8">
                 <!-- Kayıt -->
                 <Border Background="{StaticResource BgCard}" BorderBrush="{StaticResource Border}"
-                        BorderThickness="1" CornerRadius="10" Padding="18,16" Margin="0,0,0,12">
+                        BorderThickness="1" CornerRadius="8" Padding="18,16" Margin="0,0,0,12">
                     <StackPanel>
                         <Grid>
                             <Grid.ColumnDefinitions>
@@ -30,7 +30,7 @@
                             </Grid.ColumnDefinitions>
                             <StackPanel>
                                 <TextBlock x:Name="lblBenchmarkLabel" Text="" Foreground="{StaticResource TxtSecond}"
-                                           FontSize="11" Margin="0,0,0,4"/>
+                                           FontSize="12" Margin="0,0,0,4"/>
                                 <TextBox x:Name="txtBenchmarkLabel" Margin="0,0,14,0"
                                          TextChanged="TxtBenchmarkLabel_TextChanged"/>
                             </StackPanel>
@@ -38,7 +38,7 @@
                                     Padding="22,9" VerticalAlignment="Bottom" Click="BtnBenchmarkToggle_Click">
                                 <StackPanel>
                                     <TextBlock x:Name="lblBenchmarkToggle" Text="" HorizontalAlignment="Center"/>
-                                    <TextBlock x:Name="lblBenchmarkToggleHotkey" Text="" FontSize="10" Opacity="0.75"
+                                    <TextBlock x:Name="lblBenchmarkToggleHotkey" Text="" FontSize="12" Opacity="0.75"
                                                HorizontalAlignment="Center" Margin="0,2,0,0"/>
                                 </StackPanel>
                             </Button>
@@ -46,13 +46,13 @@
                         <TextBlock x:Name="txtBenchmarkStatus" Text="" Foreground="{StaticResource TxtPrimary}"
                                    FontWeight="SemiBold" Margin="0,12,0,0" TextWrapping="Wrap"/>
                         <TextBlock x:Name="txtBenchmarkHint" Text="" Foreground="{StaticResource TxtMuted}"
-                                   FontSize="11" Margin="0,4,0,0" TextWrapping="Wrap"/>
+                                   FontSize="12" Margin="0,4,0,0" TextWrapping="Wrap"/>
                     </StackPanel>
                 </Border>
 
                 <!-- Nasıl test yapılır? (açılır / kapanır) -->
                 <Border Background="{StaticResource BgCard}" BorderBrush="{StaticResource Border}"
-                        BorderThickness="1" CornerRadius="10" Padding="18,10" Margin="0,0,0,12">
+                        BorderThickness="1" CornerRadius="8" Padding="18,10" Margin="0,0,0,12">
                     <StackPanel>
                         <Button x:Name="btnBenchmarkHowTo" Style="{StaticResource FlatButton}" HorizontalAlignment="Left"
                                 Padding="0,4" Background="Transparent" BorderThickness="0" Click="BtnBenchmarkHowTo_Click">
@@ -69,15 +69,15 @@
                         <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <TextBlock x:Name="lblBenchmarkRunsSection" Text="KAYITLAR" Foreground="{StaticResource TxtSecond}"
-                               FontSize="11" FontWeight="Bold" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="lblBenchmarkRunsSection" Text="KAYITLAR" Foreground="{StaticResource TxtPrimary}"
+                               FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center"/>
                     <TextBlock x:Name="lblBenchmarkEfficiency" Grid.Column="1" Text="" Foreground="{StaticResource TxtSecond}"
-                               FontSize="11" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                               FontSize="12" VerticalAlignment="Center" Margin="0,0,8,0"/>
                     <ComboBox x:Name="cbBenchmarkEfficiency" Grid.Column="2" Width="110"
                               SelectionChanged="CbBenchmarkEfficiency_SelectionChanged"/>
                 </Grid>
                 <Border Background="{StaticResource BgCard}" BorderBrush="{StaticResource Border}"
-                        BorderThickness="1" CornerRadius="10" Padding="18,6">
+                        BorderThickness="1" CornerRadius="8" Padding="18,6">
                     <StackPanel x:Name="spBenchmarkRuns"/>
                 </Border>
 
@@ -87,18 +87,18 @@
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <TextBlock x:Name="lblBenchmarkCompareSection" Text="KARŞILAŞTIRMA" Foreground="{StaticResource TxtSecond}"
-                               FontSize="11" FontWeight="Bold" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="lblBenchmarkCompareSection" Text="KARŞILAŞTIRMA" Foreground="{StaticResource TxtPrimary}"
+                               FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center"/>
                     <Button x:Name="btnBenchmarkExport" Grid.Column="1" Style="{StaticResource FlatButton}"
                             Padding="12,6" Click="BtnBenchmarkExport_Click">
                         <TextBlock x:Name="lblBenchmarkExport" Text=""/>
                     </Button>
                 </Grid>
                 <Border Background="{StaticResource BgCard}" BorderBrush="{StaticResource Border}"
-                        BorderThickness="1" CornerRadius="10" Padding="18,14">
+                        BorderThickness="1" CornerRadius="8" Padding="18,14">
                     <StackPanel>
                         <TextBlock x:Name="txtBenchmarkCompareHint" Text="" Foreground="{StaticResource TxtSecond}"
-                                   FontSize="11.5" TextWrapping="Wrap"/>
+                                   FontSize="12" TextWrapping="Wrap"/>
                         <StackPanel x:Name="pnlBenchmarkCompare" Visibility="Collapsed">
                             <!-- Tek satırlık sonuç (temel dışındaki her grup) ve notlar -->
                             <StackPanel x:Name="spBenchmarkHeadline" Margin="0,10,0,0"/>
@@ -114,7 +114,7 @@
 
                             <!-- Üstte FPS, altta seçilen ölçü: iki ayrı ölçek, tek eksen -->
                             <TextBlock x:Name="lblBenchmarkFpsChart" Text="FPS" Foreground="{StaticResource TxtSecond}"
-                                       FontSize="11" FontWeight="Bold" Margin="0,0,0,4"/>
+                                       FontSize="12" FontWeight="Bold" Margin="0,0,0,4"/>
                             <Grid Height="190">
                                 <Canvas x:Name="cvsBenchmarkFps" Background="Transparent" ClipToBounds="True"/>
                                 <Canvas x:Name="cvsBenchmarkFpsHover" IsHitTestVisible="False"/>
@@ -125,8 +125,8 @@
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
-                                <TextBlock x:Name="lblBenchmarkMetricChart" Text="" Foreground="{StaticResource TxtSecond}"
-                                           FontSize="11" FontWeight="Bold" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="lblBenchmarkMetricChart" Text="" Foreground="{StaticResource TxtPrimary}"
+                                           FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center"/>
                                 <ComboBox x:Name="cbBenchmarkChartMetric" Grid.Column="1" Width="150"
                                           SelectionChanged="CbBenchmarkChartMetric_SelectionChanged"/>
                             </Grid>

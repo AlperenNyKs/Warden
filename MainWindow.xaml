@@ -3,9 +3,9 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="clr-namespace:Warden"
         Title="Warden"
-        Height="640" Width="940"
-        MinHeight="580" MinWidth="840"
-        Background="#0B0B0F"
+        Height="760" Width="1120"
+        MinHeight="600" MinWidth="960"
+        Background="#08090C"
         ResizeMode="CanResizeWithGrip"
         WindowStartupLocation="CenterScreen"
         Topmost="False"
@@ -17,16 +17,6 @@
         <WindowChrome CaptionHeight="38" ResizeBorderThickness="6" CornerRadius="0"
                       GlassFrameThickness="0,0,0,1" UseAeroCaptionButtons="False"/>
     </WindowChrome.WindowChrome>
-
-    <Window.Resources>
-        <!-- ── Pulse Animation (Status LED) ── -->
-        <Storyboard x:Key="PulseAnimation" RepeatBehavior="Forever">
-            <DoubleAnimation Storyboard.TargetName="ledStatus"
-                             Storyboard.TargetProperty="Opacity"
-                             From="1.0" To="0.3" Duration="0:0:0.9"
-                             AutoReverse="True"/>
-        </Storyboard>
-    </Window.Resources>
 
     <!-- ── Main Outer Border ── -->
     <Border x:Name="rootBorder" Background="{StaticResource BgMain}"
@@ -47,18 +37,7 @@
                     <TextBlock Text="Warden" Foreground="{StaticResource TxtPrimary}"
                                FontWeight="Bold" FontSize="13" VerticalAlignment="Center"/>
                     <TextBlock x:Name="txtVersionBadge" Text="" Foreground="{StaticResource TxtSecond}"
-                               FontSize="10" VerticalAlignment="Center" Margin="6,1,0,0"/>
-                    
-                    <!-- Status Badge Pill -->
-                    <Border Background="{StaticResource AccentPill}" CornerRadius="10"
-                            Padding="8,2" Margin="12,0,0,0" VerticalAlignment="Center">
-                        <StackPanel Orientation="Horizontal">
-                            <Ellipse Width="6" Height="6" Fill="{StaticResource Accent}" Margin="0,0,5,0"
-                                     VerticalAlignment="Center"/>
-                            <TextBlock x:Name="txtOnlineBadge" Text="ONLINE" Foreground="{StaticResource Accent}"
-                                       FontSize="9" FontWeight="Bold" VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </Border>
+                               FontSize="12" VerticalAlignment="Center" Margin="6,1,0,0"/>
                 </StackPanel>
 
                 <!-- Right Standard Windows 11 Buttons -->
@@ -85,287 +64,74 @@
             <!-- ── Body: Sidebar + Main Content ── -->
             <Grid Grid.Row="1">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="84"/>
+                    <ColumnDefinition Width="196"/>
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
 
                 <!-- ── Modern Sidebar ── -->
                 <Border Background="{StaticResource BgSidebar}"
                         BorderBrush="{StaticResource Border}" BorderThickness="0,0,1,0">
-                    <DockPanel>
-                        <!-- Top Nav Items -->
-                        <StackPanel DockPanel.Dock="Top" Margin="0,12,0,0">
+                    <DockPanel Margin="10,12,10,14" LastChildFill="False">
+                        <!-- Menü düğmeleri koddan kurulur (NavGroups) -->
+                        <StackPanel x:Name="pnlNav" DockPanel.Dock="Top"/>
 
-                            <!-- Nav: Overview -->
-                            <Grid Margin="0,2">
-                                <Rectangle x:Name="rectOverviewActive" Width="3" Height="28" HorizontalAlignment="Left"
-                                           Fill="{StaticResource Accent}" RadiusX="2" RadiusY="2"
-                                           Visibility="Visible"/>
-                                <Button x:Name="btnNavOverview" Style="{StaticResource SidebarButton}" Click="BtnNavOverview_Click">
-                                    <StackPanel HorizontalAlignment="Center">
-                                        <Viewbox Width="20" Height="20" HorizontalAlignment="Center">
-                                            <Canvas Width="24" Height="24">
-                                                <Path Data="M3,3 H10 V12 H3 Z M14,3 H21 V8 H14 Z M14,12 H21 V21 H14 Z M3,16 H10 V21 H3 Z" StrokeThickness="1.8" StrokeLineJoin="Round"
-                                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round"
-                                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
-                                            </Canvas>
-                                        </Viewbox>
-                                        <TextBlock x:Name="lblNavOverview" Text="Panel" FontSize="10" Margin="0,4,0,0"
-                                                   HorizontalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                                    </StackPanel>
-                                </Button>
+                        <!-- Durum satırları; tıklayınca Sistem Durumu -->
+                        <Button x:Name="btnSystemState" DockPanel.Dock="Bottom" Style="{StaticResource NavButton}"
+                                HorizontalContentAlignment="Stretch" ToolTip=" " Margin="0"
+                                ToolTipOpening="SystemState_ToolTipOpening" Click="SystemState_Click">
+                            <Grid Width="148">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <TextBlock Text="Sonar" FontSize="12"/>
+                                <TextBlock x:Name="txtStateSonar" HorizontalAlignment="Right" Grid.Column="1" FontSize="12"/>
+                                <TextBlock Grid.Row="1" Text="Afterburner" FontSize="12" Margin="0,6,0,0"/>
+                                <TextBlock x:Name="txtStateAfterburner" HorizontalAlignment="Right" Grid.Row="1" Grid.Column="1" FontSize="12" Margin="0,6,0,0"/>
+                                <TextBlock x:Name="lblStateAlarm" Grid.Row="2" FontSize="12" Margin="0,6,0,0"/>
+                                <TextBlock x:Name="txtStateAlarm" HorizontalAlignment="Right" Grid.Row="2" Grid.Column="1" FontSize="12" Margin="0,6,0,0"/>
+                                <TextBlock x:Name="lblStateUpdate" Grid.Row="3" FontSize="12" Margin="0,6,0,0"/>
+                                <TextBlock x:Name="txtStateUpdate" HorizontalAlignment="Right" Grid.Row="3" Grid.Column="1" FontSize="12" Margin="0,6,0,0"/>
                             </Grid>
-
-                            <!-- Nav: Home -->
-                            <Grid Margin="0,2">
-                                <Rectangle x:Name="rectHomeActive" Width="3" Height="28" HorizontalAlignment="Left"
-                                           Fill="{StaticResource Accent}" RadiusX="2" RadiusY="2"
-                                           Visibility="Collapsed"/>
-                                <Button x:Name="btnNavHome" Style="{StaticResource SidebarButton}" Click="BtnNavHome_Click">
-                                    <StackPanel HorizontalAlignment="Center">
-                                        <Viewbox Width="20" Height="20" HorizontalAlignment="Center">
-                                            <Canvas Width="24" Height="24">
-                                                <Path Data="M9,18 V5 L20,3 V16 M9,18 A3,3 0 1 1 3,18 A3,3 0 1 1 9,18 M20,16 A3,3 0 1 1 14,16 A3,3 0 1 1 20,16" StrokeThickness="1.8" StrokeLineJoin="Round"
-                                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round"
-                                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
-                                            </Canvas>
-                                        </Viewbox>
-                                        <TextBlock x:Name="lblNavHome" Text="Sonar" FontSize="10" Margin="0,4,0,0"
-                                                   HorizontalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                                    </StackPanel>
-                                </Button>
-                            </Grid>
-
-                            <!-- Nav: Device -->
-                            <Grid Margin="0,2">
-                                <Rectangle x:Name="rectDeviceActive" Width="3" Height="28" HorizontalAlignment="Left"
-                                           Fill="{StaticResource Accent}" RadiusX="2" RadiusY="2"
-                                           Visibility="Collapsed"/>
-                                <Button x:Name="btnNavDevice" Style="{StaticResource SidebarButton}" Click="BtnNavDevice_Click">
-                                    <StackPanel HorizontalAlignment="Center">
-                                        <Viewbox Width="20" Height="20" HorizontalAlignment="Center">
-                                            <Canvas Width="24" Height="24">
-                                                <Path Data="M4,9 V15 H8 L13,19 V5 L8,9 Z M16.5,8.5 A5,5 0 0 1 16.5,15.5" StrokeThickness="1.8" StrokeLineJoin="Round"
-                                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round"
-                                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
-                                            </Canvas>
-                                        </Viewbox>
-                                        <TextBlock x:Name="lblNavDevice" Text="Ses" FontSize="10" Margin="0,4,0,0"
-                                                   HorizontalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                                    </StackPanel>
-                                </Button>
-                            </Grid>
-
-                            <!-- Nav: Gpu -->
-                            <Grid Margin="0,2">
-                                <Rectangle x:Name="rectGpuActive" Width="3" Height="28" HorizontalAlignment="Left"
-                                           Fill="{StaticResource Accent}" RadiusX="2" RadiusY="2"
-                                           Visibility="Collapsed"/>
-                                <Button x:Name="btnNavGpu" Style="{StaticResource SidebarButton}" Click="BtnNavGpu_Click">
-                                    <StackPanel HorizontalAlignment="Center">
-                                        <Viewbox Width="20" Height="20" HorizontalAlignment="Center">
-                                            <Canvas Width="24" Height="24">
-                                                <Path Data="M3,7 H21 V17 H3 Z M15,10 H18 M15,14 H18 M9,9.5 A2.5,2.5 0 1 1 9,14.5 A2.5,2.5 0 1 1 9,9.5" StrokeThickness="1.8" StrokeLineJoin="Round"
-                                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round"
-                                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
-                                            </Canvas>
-                                        </Viewbox>
-                                        <TextBlock x:Name="lblNavGpu" Text="GPU" FontSize="10" Margin="0,4,0,0"
-                                                   HorizontalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                                    </StackPanel>
-                                </Button>
-                            </Grid>
-
-                            <!-- Nav: Telemetry -->
-                            <Grid Margin="0,2">
-                                <Rectangle x:Name="rectTelemetryActive" Width="3" Height="28" HorizontalAlignment="Left"
-                                           Fill="{StaticResource Accent}" RadiusX="2" RadiusY="2"
-                                           Visibility="Collapsed"/>
-                                <Button x:Name="btnNavTelemetry" Style="{StaticResource SidebarButton}" Click="BtnNavTelemetry_Click">
-                                    <StackPanel HorizontalAlignment="Center">
-                                        <Viewbox Width="20" Height="20" HorizontalAlignment="Center">
-                                            <Canvas Width="24" Height="24">
-                                                <Path Data="M3,12 H7 L10,5 L14,19 L17,12 H21" StrokeThickness="1.8" StrokeLineJoin="Round"
-                                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round"
-                                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
-                                            </Canvas>
-                                        </Viewbox>
-                                        <TextBlock x:Name="lblNavTelemetry" Text="Sensörler" FontSize="10" Margin="0,4,0,0"
-                                                   HorizontalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                                    </StackPanel>
-                                </Button>
-                            </Grid>
-
-                            <!-- Nav: History -->
-                            <Grid Margin="0,2">
-                                <Rectangle x:Name="rectHistoryActive" Width="3" Height="28" HorizontalAlignment="Left"
-                                           Fill="{StaticResource Accent}" RadiusX="2" RadiusY="2"
-                                           Visibility="Collapsed"/>
-                                <Button x:Name="btnNavHistory" Style="{StaticResource SidebarButton}" Click="BtnNavHistory_Click">
-                                    <StackPanel HorizontalAlignment="Center">
-                                        <Viewbox Width="20" Height="20" HorizontalAlignment="Center">
-                                            <Canvas Width="24" Height="24">
-                                                <Path Data="M12,3 A9,9 0 1 1 12,21 A9,9 0 1 1 12,3 M12,7 V12 L15.5,14" StrokeThickness="1.8" StrokeLineJoin="Round"
-                                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round"
-                                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
-                                            </Canvas>
-                                        </Viewbox>
-                                        <TextBlock x:Name="lblNavHistory" Text="Geçmiş" FontSize="10" Margin="0,4,0,0"
-                                                   HorizontalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                                    </StackPanel>
-                                </Button>
-                            </Grid>
-
-                            <!-- Nav: Benchmark -->
-                            <Grid Margin="0,2">
-                                <Rectangle x:Name="rectBenchmarkActive" Width="3" Height="28" HorizontalAlignment="Left"
-                                           Fill="{StaticResource Accent}" RadiusX="2" RadiusY="2"
-                                           Visibility="Collapsed"/>
-                                <Button x:Name="btnNavBenchmark" Style="{StaticResource SidebarButton}" Click="BtnNavBenchmark_Click">
-                                    <StackPanel HorizontalAlignment="Center">
-                                        <Viewbox Width="20" Height="20" HorizontalAlignment="Center">
-                                            <Canvas Width="24" Height="24">
-                                                <Path Data="M4.5,18 A9,9 0 1 1 19.5,18 M12,14 L16,9" StrokeThickness="1.8" StrokeLineJoin="Round"
-                                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round"
-                                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
-                                            </Canvas>
-                                        </Viewbox>
-                                        <TextBlock x:Name="lblNavBenchmark" Text="Benchmark" FontSize="10" Margin="0,4,0,0"
-                                                   HorizontalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                                    </StackPanel>
-                                </Button>
-                            </Grid>
-
-                            <!-- Nav: Network -->
-                            <Grid Margin="0,2">
-                                <Rectangle x:Name="rectNetworkActive" Width="3" Height="28" HorizontalAlignment="Left"
-                                           Fill="{StaticResource Accent}" RadiusX="2" RadiusY="2"
-                                           Visibility="Collapsed"/>
-                                <Button x:Name="btnNavNetwork" Style="{StaticResource SidebarButton}" Click="BtnNavNetwork_Click">
-                                    <StackPanel HorizontalAlignment="Center">
-                                        <Viewbox Width="20" Height="20" HorizontalAlignment="Center">
-                                            <Canvas Width="24" Height="24">
-                                                <Path Data="M8,20 V5 M4.5,8.5 L8,5 L11.5,8.5 M16,4 V19 M12.5,15.5 L16,19 L19.5,15.5" StrokeThickness="1.8" StrokeLineJoin="Round"
-                                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round"
-                                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
-                                            </Canvas>
-                                        </Viewbox>
-                                        <TextBlock x:Name="lblNavNetwork" Text="Ağ" FontSize="10" Margin="0,4,0,0"
-                                                   HorizontalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                                    </StackPanel>
-                                </Button>
-                            </Grid>
-
-                            <!-- Nav: Notify -->
-                            <Grid Margin="0,2">
-                                <Rectangle x:Name="rectNotifyActive" Width="3" Height="28" HorizontalAlignment="Left"
-                                           Fill="{StaticResource Accent}" RadiusX="2" RadiusY="2"
-                                           Visibility="Collapsed"/>
-                                <Button x:Name="btnNavNotify" Style="{StaticResource SidebarButton}" Click="BtnNavNotify_Click">
-                                    <StackPanel HorizontalAlignment="Center">
-                                        <Viewbox Width="20" Height="20" HorizontalAlignment="Center">
-                                            <Canvas Width="24" Height="24">
-                                                <Path Data="M6,17 V11 A6,6 0 0 1 18,11 V17 L20,19 H4 Z M10,22 H14" StrokeThickness="1.8" StrokeLineJoin="Round"
-                                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round"
-                                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
-                                            </Canvas>
-                                        </Viewbox>
-                                        <TextBlock x:Name="lblNavNotify" Text="Bildirim" FontSize="10" Margin="0,4,0,0"
-                                                   HorizontalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                                    </StackPanel>
-                                </Button>
-                            </Grid>
-
-                            <!-- Nav: Status -->
-                            <Grid Margin="0,2">
-                                <Rectangle x:Name="rectStatusActive" Width="3" Height="28" HorizontalAlignment="Left"
-                                           Fill="{StaticResource Accent}" RadiusX="2" RadiusY="2"
-                                           Visibility="Collapsed"/>
-                                <Button x:Name="btnNavStatus" Style="{StaticResource SidebarButton}" Click="BtnNavStatus_Click">
-                                    <StackPanel HorizontalAlignment="Center">
-                                        <Viewbox Width="20" Height="20" HorizontalAlignment="Center">
-                                            <Canvas Width="24" Height="24">
-                                                <Path Data="M9,12 L11,14 L15,10 M12,3 A9,9 0 1 1 12,21 A9,9 0 1 1 12,3" StrokeThickness="1.8" StrokeLineJoin="Round"
-                                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round"
-                                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
-                                            </Canvas>
-                                        </Viewbox>
-                                        <TextBlock x:Name="lblNavStatus" Text="Durum" FontSize="10" Margin="0,4,0,0"
-                                                   HorizontalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                                    </StackPanel>
-                                </Button>
-                            </Grid>
-
-                            <!-- Nav: Settings -->
-                            <Grid Margin="0,2">
-                                <Rectangle x:Name="rectSettingsActive" Width="3" Height="28" HorizontalAlignment="Left"
-                                           Fill="{StaticResource Accent}" RadiusX="2" RadiusY="2"
-                                           Visibility="Collapsed"/>
-                                <Button x:Name="btnNavSettings" Style="{StaticResource SidebarButton}" Click="BtnNavSettings_Click">
-                                    <StackPanel HorizontalAlignment="Center">
-                                        <Viewbox Width="20" Height="20" HorizontalAlignment="Center">
-                                            <Canvas Width="24" Height="24">
-                                                <Path Data="M12,9 A3,3 0 1 1 12,15 A3,3 0 1 1 12,9 M12,2 V5 M12,19 V22 M4.2,4.2 L6.3,6.3 M17.7,17.7 L19.8,19.8 M2,12 H5 M19,12 H22 M4.2,19.8 L6.3,17.7 M17.7,6.3 L19.8,4.2" StrokeThickness="1.8" StrokeLineJoin="Round"
-                                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round"
-                                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
-                                            </Canvas>
-                                        </Viewbox>
-                                        <TextBlock x:Name="lblNavSettings" Text="Ayarlar" FontSize="10" Margin="0,4,0,0"
-                                                   HorizontalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                                    </StackPanel>
-                                </Button>
-                            </Grid>
-
-                        </StackPanel>
-
-                        <!-- Bottom Status Widget -->
-                        <!-- Sonar bağlantı göstergesi: yalnızca ışık + "Sonar"; ayrıntılar ipucunda, tıklayınca Sistem Durumu -->
-                        <StackPanel DockPanel.Dock="Bottom" Margin="0,0,0,16"
-                                    HorizontalAlignment="Center">
-                            <Border x:Name="sonarWidget" Background="{StaticResource BgSurface}" CornerRadius="10"
-                                    BorderBrush="{StaticResource Border}" BorderThickness="1"
-                                    Padding="6,8" Width="68" Cursor="Hand" ToolTip=" "
-                                    ToolTipOpening="SonarWidget_ToolTipOpening"
-                                    MouseLeftButtonUp="SonarWidget_MouseLeftButtonUp">
-                                <StackPanel>
-                                    <Ellipse x:Name="ledStatus" Width="9" Height="9"
-                                             Fill="{StaticResource Accent}"
-                                             HorizontalAlignment="Center" Margin="0,0,0,5"/>
-                                    <TextBlock x:Name="txtSonarLabel" Text="Sonar"
-                                               Foreground="{StaticResource Accent}" FontSize="9"
-                                               FontWeight="Bold" HorizontalAlignment="Center"/>
-                                    <!-- İpucu için tutulan durum metinleri (görünmez) -->
-                                    <TextBlock x:Name="txtConnectionStatus" Visibility="Collapsed"/>
-                                    <TextBlock x:Name="txtActivePreset" Visibility="Collapsed"/>
-                                    <Ellipse x:Name="ledActive" Width="0" Height="0" Visibility="Collapsed"/>
-                                </StackPanel>
-                            </Border>
-                        </StackPanel>
+                        </Button>
                     </DockPanel>
                 </Border>
 
                 <!-- ── Main Content Area ── -->
                 <Border Grid.Column="1" Background="{StaticResource BgSurface}" Margin="0,0,0,0">
-                    <Grid Margin="24,20,24,20">
+                    <Grid Margin="24,16,24,20">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <!-- Seçili menü grubunun sayfaları; grupta tek sayfa varsa gizli -->
+                        <StackPanel x:Name="pnlTabs" Orientation="Horizontal" Margin="0,0,0,14"/>
 
                         <!-- Sayfalar: her biri Pages/ altında kendi dosyasında; yalnızca biri görünür (ShowPage) -->
-                        <local:OverviewPage x:Name="pageOverview" Visibility="Visible"/>
-                        <local:ProfilesPage x:Name="pageProfiles" Visibility="Collapsed"/>
-                        <local:DevicesPage x:Name="pageDeviceManager" Visibility="Collapsed"/>
-                        <local:GpuPage x:Name="pageGpuMonitor" Visibility="Collapsed"/>
-                        <local:HistoryPage x:Name="pageHistory" Visibility="Collapsed"/>
-                        <local:NetworkPage x:Name="pageNetwork" Visibility="Collapsed"/>
-                        <local:NotificationsPage x:Name="pageNotify" Visibility="Collapsed"/>
-                        <local:BenchmarkPage x:Name="pageBenchmark" Visibility="Collapsed"/>
-                        <local:StatusPage x:Name="pageStatus" Visibility="Collapsed"/>
-                        <local:SettingsPage x:Name="pageSettings" Visibility="Collapsed"/>
-                        <local:TelemetryPage x:Name="pageTelemetry" Visibility="Collapsed"/>
+                        <local:OverviewPage x:Name="pageOverview" Grid.Row="1" Visibility="Visible"/>
+                        <local:ProfilesPage x:Name="pageProfiles" Grid.Row="1" Visibility="Collapsed"/>
+                        <local:DevicesPage x:Name="pageDeviceManager" Grid.Row="1" Visibility="Collapsed"/>
+                        <local:GpuPage x:Name="pageGpuMonitor" Grid.Row="1" Visibility="Collapsed"/>
+                        <local:HistoryPage x:Name="pageHistory" Grid.Row="1" Visibility="Collapsed"/>
+                        <local:NetworkPage x:Name="pageNetwork" Grid.Row="1" Visibility="Collapsed"/>
+                        <local:NotificationsPage x:Name="pageNotify" Grid.Row="1" Visibility="Collapsed"/>
+                        <local:BenchmarkPage x:Name="pageBenchmark" Grid.Row="1" Visibility="Collapsed"/>
+                        <local:StatusPage x:Name="pageStatus" Grid.Row="1" Visibility="Collapsed"/>
+                        <local:SettingsPage x:Name="pageSettings" Grid.Row="1" Visibility="Collapsed"/>
+                        <local:TelemetryPage x:Name="pageTelemetry" Grid.Row="1" Visibility="Collapsed"/>
 
                         <!-- Kapalı modül: sayfa soluk ve tıklanamaz, üstünde "Modülü aç" kartı -->
-                        <Border x:Name="moduleOffOverlay" Visibility="Collapsed" Panel.ZIndex="10"
+                        <Border x:Name="moduleOffOverlay" Grid.Row="1" Visibility="Collapsed" Panel.ZIndex="10"
                                 HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="420"
                                 Background="{StaticResource BgInput}" BorderBrush="{StaticResource Border}"
-                                BorderThickness="1" CornerRadius="12" Padding="24,20">
+                                BorderThickness="1" CornerRadius="8" Padding="24,20">
                             <StackPanel>
                                 <TextBlock x:Name="txtModuleOffTitle" Text="Bu modül kapalı"
                                            Foreground="{StaticResource TxtPrimary}" FontSize="15" FontWeight="SemiBold"
